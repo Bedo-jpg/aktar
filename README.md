@@ -1,0 +1,56 @@
+# Aktar
+
+[English](#english) · [Türkçe](#türkçe) · [Download / İndir — Aktar.html](https://github.com/Bedo-jpg/aktar/raw/refs/heads/main/Aktar.html)
+
+## English
+
+Switch between ChatGPT, Claude and Antigravity without retyping the project brief. Aktar turns your goal, decisions and next task into a Markdown handoff tailored to the assistant you choose.
+
+1. Download **Aktar.html** and open it in a modern browser. Switch from Türkçe to English using the menu at the top.
+2. Try the example or choose **New project**. Enter your notes, select an assistant and review the preview.
+3. Remove sensitive information. Copy the text into your chat or download a Markdown file.
+4. Choose **Save project** before closing the tab. Use **Open** to restore the JSON file later.
+
+### Tools and limits
+
+- **Trim text** keeps the first copy of each paragraph. Review formatting before adding code. The estimate counts about four characters per token.
+- **Quota tracker** records a limit, percentage used and reset time for each assistant. Enter updates manually.
+- **Code check** flags debugger statements, loose equality and empty catch blocks without executing JavaScript. Comments and strings can trigger false positives.
+- **DilKontrol** checks nested translation objects with string values. It reports missing, extra or blank entries, type differences and placeholder mismatches.
+
+Aktar runs offline. It does not connect to accounts, fetch chats or send notes to providers. Only the language preference is stored in the browser when available. Project JSON contains notes and quotas in plain text. Temporary tool inputs are discarded unless you add them to the notes. Switching languages leaves your own text unchanged.
+
+**Roadmap** — Protect fenced code blocks during cleanup, warn about unsaved edits before closing and support multiple limits per assistant.
+
+## Türkçe
+
+ChatGPT, Claude ve Antigravity arasında geçiş yaparken projeyi baştan anlatma. Aktar, amacını, kararlarını ve sıradaki işi seçtiğin asistana göre bir Markdown metninde toplar.
+
+1. **Aktar.html** dosyasını indirip güncel bir tarayıcıda aç. Üst menüden dili seçebilirsin.
+2. Örneği dene veya **Yeni proje** ile başla. Notlarını gir, asistanı seç ve önizlemeyi oku.
+3. Gizli bilgileri çıkar. Metni kopyalayıp sohbete yapıştır veya Markdown dosyası olarak indir.
+4. Sekmeyi kapatmadan önce **Projeyi kaydet** ile JSON dosyasını indir. Sonraki oturumda **Aç** ile geri yükle.
+
+### Araçlar ve sınırları
+
+- **Metin sadeleştir** tekrarlanan paragrafların ilkini korur. Kod eklemeden önce biçimi gözden geçir. Token tahmini yaklaşık dört karakteri bir token sayar.
+- **Kota takibi** her asistan için sınır adını, kullanım yüzdesini ve yenilenme zamanını kaydeder. Değerleri elle güncellersin.
+- **Kod kontrolü** JavaScript çalıştırmadan debugger ifadelerini, gevşek eşitliği ve boş catch bloklarını işaretler. Yorumlarda ve dizgilerde yanlış uyarı verebilir.
+- **DilKontrol** metin değerleri içeren iç içe JSON nesnelerini karşılaştırır. Eksik, fazla veya boş alanları, tür farklarını ve değişken hatalarını bildirir.
+
+Aktar çevrimdışı çalışır. Hesaplara bağlanmaz, sohbet geçmişini çekmez ve notlarını asistanlara göndermez. Tarayıcı izin verirse yalnızca dil tercihi hatırlanır. Proje JSON dosyasında notlar ve kota kayıtları düz metin olarak saklanır. Araçlara yazdığın geçici metinler ancak notlarına eklersen kaydedilir. Dil seçimi kendi yazdığın metinleri değiştirmez.
+
+**Yol haritası** — Sadeleştirme sırasında Markdown kod bloklarını korumak, kaydedilmemiş değişiklikler için sekmeyi kapatırken uyarmak ve asistan başına birden fazla sınırı desteklemek.
+
+## Development / Geliştirme
+
+Open `index.html` to work on the source. Rebuild the standalone file before testing. Node.js 22, no packages required.
+
+Kaynakla çalışmak için `index.html` dosyasını aç. Testten önce tek dosyalık sürümü yeniden oluştur. Node.js 22 yeterli, ek paket gerekmez.
+
+```sh
+node build.cjs
+node --test
+```
+
+[MIT](LICENSE) · [DilKontrol](https://github.com/Bedo-jpg/dilkontrol) — [MIT](vendor/LICENSE)

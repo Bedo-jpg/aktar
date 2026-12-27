@@ -1,0 +1,67 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Aktar · Proje çalışma alanı</title><link rel="stylesheet" href="app.css"></head>
+<body><aside>
+<div class="logo"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"><path d="M5 28L19 5L31 25H17" stroke="#ffbd75"/><path d="M35 12L21 35L9 15H23" stroke="#a8edd0"/></svg>Aktar</div>
+<div class="menuTitle"><span data-i18n="workspace"></span></div>
+<nav id="nav"></nav>
+<div class="offline"><b><span data-i18n="offline"></span></b><br><span data-i18n="accounts"></span><br><span data-i18n="local"></span></div>
+</aside>
+<main>
+<header><div class="identity"><div id="crumb"></div><select id="locale" aria-label="Dil / Language"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select></div><div class="bar"><button id="new"><span data-i18n="newProject"></span></button><button id="load"><span data-i18n="open"></span></button><input type="file" id="file" accept=".json" hidden><button class="dark" id="save"><span data-i18n="save"></span></button></div></header>
+<div class="inner">
+<h1 id="title"></h1><p id="intro"></p>
+<section id="transfer">
+<div class="grid">
+<article>
+<h2><span data-i18n="memory"></span></h2>
+<label><span data-i18n="project"></span><input id="project" maxlength="120" data-placeholder="hint5"></label>
+<label><span data-i18n="goal"></span><textarea rows="3" id="goal" data-placeholder="hint4"></textarea></label>
+<label><span data-i18n="notes"></span><textarea rows="5" id="notes" data-placeholder="hint3"></textarea></label>
+<label><span data-i18n="next"></span><textarea rows="3" id="next" data-placeholder="hint2"></textarea></label>
+<div class="hint"><span data-i18n="saveHint"></span></div>
+</article>
+<article class="out">
+<div class="hero">
+<div><span class="tag"><span data-i18n="tag"></span></span><h2><span data-i18n="target"></span></h2></div>
+<svg viewBox="0 0 160 90" width="146" height="84" aria-hidden="true">
+<g fill="none" stroke="#376254" stroke-width="1.4"><path stroke-dasharray="4 4" d="M1 58 C3 11 46 9 35 35 S10 68 12 43 S135 88 152 14"/>
+<g transform="rotate(-17 65 44)"><rect x="35" y="10" width="57" height="68" rx="6" fill="#9cd8bf"/><path d="M43 22H80M43 30H68"/></g>
+<g transform="rotate(11 93 43)"><rect x="61" y="7" width="57" height="69" rx="6" fill="#fffdf7"/><path d="M72 21H105M72 29H105M72 37H91M72 45H97"/></g>
+<circle cx="119" cy="55" r="19" fill="#ffbb75"/><path stroke-width="2.5" d="M110 55H128M120 47L128 55L120 63"/></g></svg>
+</div>
+<div class="tabs" id="providers"><button aria-pressed="true">ChatGPT</button><button aria-pressed="false">Claude</button><button aria-pressed="false">Antigravity</button></div>
+<div class="previewLabel"><strong><span data-i18n="handoff"></span></strong><span id="size"></span></div>
+<pre id="preview" tabindex="0"></pre>
+<div class="bar"><button class="primary" id="copy"><span data-i18n="copy"></span></button><button id="md"><span data-i18n="md"></span></button></div>
+<p class="hint" id="targetHint"></p>
+</article></div>
+</section>
+<section hidden id="trim">
+<article><h2><span data-i18n="trimTitle"></span></h2><p><span data-i18n="trimHint"></span></p>
+<label><span data-i18n="raw"></span><textarea rows="7" id="raw" data-placeholder="hint1"></textarea></label>
+<div class="bar"><button class="dark" id="reduce"><span data-i18n="reduce"></span></button><span id="delta"></span></div>
+<label><span data-i18n="review"></span><textarea rows="6" id="clean"></textarea></label><button class="primary" id="append"><span data-i18n="append"></span></button>
+<div class="hint"><span data-i18n="tokens"></span></div></article>
+</section>
+<section hidden id="quota"><article><h2><span data-i18n="usage"></span></h2><p><span data-i18n="quotaHint"></span></p>
+<div id="quotaRows"></div><div class="hint"><span data-i18n="quotaFooter"></span></div></article></section>
+<section hidden id="code"><article><h2><span data-i18n="codeTitle"></span></h2>
+<p><span data-i18n="codeHint"></span></p>
+<label><span data-i18n="codeInput"></span><textarea id="js" class="mono" rows="9" spellcheck="false"></textarea></label>
+<button class="primary" id="scan"><span data-i18n="scan"></span></button><div id="findings" class="findings" aria-live="polite"></div>
+<button hidden id="addCode"><span data-i18n="add"></span></button></article></section>
+<section hidden id="lang"><article><h2><span data-i18n="jsonTitle"></span></h2>
+<p><span data-i18n="jsonHint"></span></p>
+<div class="grid"><label><span data-i18n="source"></span><textarea class="mono" id="src" rows="9" spellcheck="false"></textarea></label><label><span data-i18n="translation"></span><textarea id="dst" class="mono" rows="9" spellcheck="false"></textarea></label></div>
+<button class="primary" id="compareBtn"><span data-i18n="compare"></span></button><div id="differences" class="findings" aria-live="polite"></div>
+<button hidden id="addLang"><span data-i18n="add"></span></button></article></section>
+<footer><span data-i18n="footer"></span></footer>
+</div></main>
+<div id="toast" role="status" hidden></div>
+<script src="vendor/compare.js"></script>
+<script src="messages.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body></html>

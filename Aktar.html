@@ -1,0 +1,679 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Aktar · Proje çalışma alanı</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f1;color:#1c3430;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+aside{background:#163b35;color:white;position:fixed;inset:0 auto 0 0;width:226px;padding:28px 18px;display:flex;flex-direction:column}
+.logo,.bar,header,.hero,.tabs,.previewLabel,nav button{display:flex;align-items:center;gap:10px}
+.logo{font-size:28px;letter-spacing:-1px;font-weight:700;margin:0 8px 54px}
+.menuTitle,.tag{font-weight:700;letter-spacing:1.7px;font-size:11px;color:#a9c5be;margin:0 12px 15px}
+button{font:600 14px "Segoe UI",system-ui,sans-serif;background:white;border:1px solid #d6ded9;color:#20443e;padding:10px 16px;border-radius:9px;cursor:pointer;min-height:42px}
+button:hover{filter:brightness(.94)}
+button:disabled{opacity:.53;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,pre:focus-visible{outline:3px solid #cd853b;outline-offset:2px}
+nav button{background:transparent;color:#dbe9e4;width:100%;padding:14px 12px;border:0;margin-bottom:5px;gap:14px;font-weight:500}
+nav button:hover{background:#2b504a}
+nav button[aria-current=page]{background:#c0efd9;color:#123b30;font-weight:650}
+nav svg{width:20px;height:20px;flex:none}
+.offline{margin-top:auto;padding:17px 8px 0;border-top:1px solid #42635e;color:#c5d6d2;font-size:13px;line-height:1.7}
+.offline b{color:#abebc9;display:block;margin-bottom:3px}
+
+main{margin-left:226px}
+header{padding:14px 4%;border-bottom:1px solid #dce2dd;justify-content:space-between;background:#fffefa}
+#crumb{font-weight:650;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:45%}
+#crumb:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:10px;background:#eb9a4b}
+.bar{flex-wrap:wrap}
+.dark{background:#19473f;border-color:transparent;color:white}
+.inner{max-width:1210px;margin:auto;padding:30px 4% 12px}
+h1,h2,p{margin:0}
+h1{letter-spacing:-1.3px;font-size:clamp(28px,3vw,38px);line-height:1.22}
+h2{font-size:21px;letter-spacing:-.6px}
+p{margin-top:6px;color:#556962}
+#intro{margin-bottom:23px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+article{background:white;border:1px solid #dbe2dd;border-radius:17px;padding:24px;box-shadow:0 3px 5px #243c3210;min-width:0}
+label{display:block;font-weight:600;font-size:14px;margin:15px 0 0;min-width:0}
+input,textarea{display:block;width:100%;font-family:inherit;font-size:15px;font-weight:400;line-height:1.48;margin:6px 0 0;border:1px solid #cdd9d3;border-radius:9px;padding:10px 13px;background:#fcfdfc;color:#193730}
+textarea{resize:vertical;min-height:67px}
+textarea:focus,input:focus{background:white}
+.hint,footer{color:#556962;font-size:13px;margin-top:16px}
+footer{padding-bottom:12px;text-align:center}
+.hero{margin:-24px -24px 18px;border-radius:16px 16px 0 0;background:#dfefe6;justify-content:space-between;padding:8px 20px 8px 24px}
+.tag{color:#366450;margin:0}
+.hero h2{margin-top:3px;font-size:24px}
+.tabs{padding:4px;border-radius:11px;background:#f0f3f0;gap:3px}
+.tabs button{background:transparent;border:0;flex:1;padding:8px 5px;font-size:14px;min-height:36px}
+.tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #18352228}
+.previewLabel{justify-content:space-between;margin:21px 0 9px;font-size:14px;flex-wrap:wrap}
+#size,#delta{font-size:13px;color:#51695f}
+pre,.mono{font:14px/1.6 Consolas,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px;overflow:auto;height:300px;padding:16px 18px;color:#2b4941;border:1px solid #e8dfcf;background:#fffaf1;border-radius:10px}
+.primary{background:#ffbc72;border-color:#efaf64;color:#412d13}
+.out .primary{flex:1}
+.primary,.out .bar button{min-height:45px}
+label+button,label+.bar,.grid+button{margin-top:16px}
+.quota{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.5fr;gap:18px;align-items:center;border-bottom:1px solid #dce5df;padding:22px 0}
+.quota label{margin:0}
+.quota small{display:block;color:#60756e;margin-top:6px}
+.quota progress{width:100%;accent-color:#268266;display:block;margin:6px 0}
+.findings{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0;line-height:1.8}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#173d36;color:white;padding:12px 20px;border-radius:12px;box-shadow:0 6px 22px #183c3325;max-width:90%;width:max-content}
+
+@media(max-width:1060px){aside{position:static;width:100%;padding:10px 4%}
+.logo{margin:0 0 8px;font-size:22px}
+.logo svg{width:26px;height:26px}
+.offline,.menuTitle{display:none}
+nav{display:flex;overflow:auto;gap:4px}
+nav button{white-space:nowrap;width:auto;padding:8px 12px;gap:7px;margin:0;font-size:13px}
+.inner{padding:20px 3%}
+main{margin:0}
+.grid{gap:14px}
+}
+
+@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}
+header{flex-wrap:wrap;padding:10px 3%}
+#crumb{width:100%;max-width:100%}
+.bar{gap:7px}
+button{font-size:13px;padding:8px 11px}
+article{padding:17px}
+.hero{margin:-17px -17px 16px;padding:10px 16px}
+.hero svg{width:106px}
+.hero h2{font-size:20px}
+.tabs button{font-size:13px}
+.quota{grid-template-columns:1fr 1fr;gap:10px}
+.quota label:last-child{grid-column:1/-1}
+.inner{padding-bottom:48px}
+#toast{font-size:13px}
+pre{height:240px}
+}
+
+[hidden]{display:none!important}
+.identity{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
+#crumb{max-width:100%;width:auto;min-width:0}
+#locale{background:#eef6ef;color:#173d36;border:1px solid #ceddd2;border-radius:9px;padding:8px;font:600 14px system-ui;min-height:40px;cursor:pointer}
+#locale:focus-visible{outline:3px solid #cd853b;outline-offset:2px}
+@media(max-width:780px){.identity{flex-basis:100%;justify-content:space-between}}
+@media(max-width:390px){article{padding:13px}.hero{margin:-13px -13px 13px}.tabs button{padding:6px 2px;font-size:12px}.out .bar button{padding:6px}}
+</style></head>
+<!--
+MIT License
+
+Copyright (c) 2026 Aktar contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+MIT License
+
+Copyright (c) 2026 DilKontrol contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body><aside>
+<div class="logo"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"><path d="M5 28L19 5L31 25H17" stroke="#ffbd75"/><path d="M35 12L21 35L9 15H23" stroke="#a8edd0"/></svg>Aktar</div>
+<div class="menuTitle"><span data-i18n="workspace"></span></div>
+<nav id="nav"></nav>
+<div class="offline"><b><span data-i18n="offline"></span></b><br><span data-i18n="accounts"></span><br><span data-i18n="local"></span></div>
+</aside>
+<main>
+<header><div class="identity"><div id="crumb"></div><select id="locale" aria-label="Dil / Language"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select></div><div class="bar"><button id="new"><span data-i18n="newProject"></span></button><button id="load"><span data-i18n="open"></span></button><input type="file" id="file" accept=".json" hidden><button class="dark" id="save"><span data-i18n="save"></span></button></div></header>
+<div class="inner">
+<h1 id="title"></h1><p id="intro"></p>
+<section id="transfer">
+<div class="grid">
+<article>
+<h2><span data-i18n="memory"></span></h2>
+<label><span data-i18n="project"></span><input id="project" maxlength="120" data-placeholder="hint5"></label>
+<label><span data-i18n="goal"></span><textarea rows="3" id="goal" data-placeholder="hint4"></textarea></label>
+<label><span data-i18n="notes"></span><textarea rows="5" id="notes" data-placeholder="hint3"></textarea></label>
+<label><span data-i18n="next"></span><textarea rows="3" id="next" data-placeholder="hint2"></textarea></label>
+<div class="hint"><span data-i18n="saveHint"></span></div>
+</article>
+<article class="out">
+<div class="hero">
+<div><span class="tag"><span data-i18n="tag"></span></span><h2><span data-i18n="target"></span></h2></div>
+<svg viewBox="0 0 160 90" width="146" height="84" aria-hidden="true">
+<g fill="none" stroke="#376254" stroke-width="1.4"><path stroke-dasharray="4 4" d="M1 58 C3 11 46 9 35 35 S10 68 12 43 S135 88 152 14"/>
+<g transform="rotate(-17 65 44)"><rect x="35" y="10" width="57" height="68" rx="6" fill="#9cd8bf"/><path d="M43 22H80M43 30H68"/></g>
+<g transform="rotate(11 93 43)"><rect x="61" y="7" width="57" height="69" rx="6" fill="#fffdf7"/><path d="M72 21H105M72 29H105M72 37H91M72 45H97"/></g>
+<circle cx="119" cy="55" r="19" fill="#ffbb75"/><path stroke-width="2.5" d="M110 55H128M120 47L128 55L120 63"/></g></svg>
+</div>
+<div class="tabs" id="providers"><button aria-pressed="true">ChatGPT</button><button aria-pressed="false">Claude</button><button aria-pressed="false">Antigravity</button></div>
+<div class="previewLabel"><strong><span data-i18n="handoff"></span></strong><span id="size"></span></div>
+<pre id="preview" tabindex="0"></pre>
+<div class="bar"><button class="primary" id="copy"><span data-i18n="copy"></span></button><button id="md"><span data-i18n="md"></span></button></div>
+<p class="hint" id="targetHint"></p>
+</article></div>
+</section>
+<section hidden id="trim">
+<article><h2><span data-i18n="trimTitle"></span></h2><p><span data-i18n="trimHint"></span></p>
+<label><span data-i18n="raw"></span><textarea rows="7" id="raw" data-placeholder="hint1"></textarea></label>
+<div class="bar"><button class="dark" id="reduce"><span data-i18n="reduce"></span></button><span id="delta"></span></div>
+<label><span data-i18n="review"></span><textarea rows="6" id="clean"></textarea></label><button class="primary" id="append"><span data-i18n="append"></span></button>
+<div class="hint"><span data-i18n="tokens"></span></div></article>
+</section>
+<section hidden id="quota"><article><h2><span data-i18n="usage"></span></h2><p><span data-i18n="quotaHint"></span></p>
+<div id="quotaRows"></div><div class="hint"><span data-i18n="quotaFooter"></span></div></article></section>
+<section hidden id="code"><article><h2><span data-i18n="codeTitle"></span></h2>
+<p><span data-i18n="codeHint"></span></p>
+<label><span data-i18n="codeInput"></span><textarea id="js" class="mono" rows="9" spellcheck="false"></textarea></label>
+<button class="primary" id="scan"><span data-i18n="scan"></span></button><div id="findings" class="findings" aria-live="polite"></div>
+<button hidden id="addCode"><span data-i18n="add"></span></button></article></section>
+<section hidden id="lang"><article><h2><span data-i18n="jsonTitle"></span></h2>
+<p><span data-i18n="jsonHint"></span></p>
+<div class="grid"><label><span data-i18n="source"></span><textarea class="mono" id="src" rows="9" spellcheck="false"></textarea></label><label><span data-i18n="translation"></span><textarea id="dst" class="mono" rows="9" spellcheck="false"></textarea></label></div>
+<button class="primary" id="compareBtn"><span data-i18n="compare"></span></button><div id="differences" class="findings" aria-live="polite"></div>
+<button hidden id="addLang"><span data-i18n="add"></span></button></article></section>
+<footer><span data-i18n="footer"></span></footer>
+</div></main>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+
+function isMap(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function pathOf(parent, key) {
+  return parent + '/' + key.replaceAll('~', '~0').replaceAll('/', '~1');
+}
+
+function validate(value, label, path = '') {
+  if (path && typeof value === 'string') return;
+  if (!isMap(value)) {
+    const error = new TypeError(label + ' ' + (path || '(root)') +
+      (path ? ' must be a string or object' : ' must be an object'));
+    error.side = label;
+    error.path = path;
+    throw error;
+  }
+  for (const [key, child] of Object.entries(value)) {
+    validate(child, label, pathOf(path, key));
+  }
+}
+
+function tokens(text) {
+  const pattern = /(?<![\{$%])(?:\{\{\s*[\p{L}\p{N}\p{M}_.-]+\s*\}\}|\{\s*[\p{L}\p{N}\p{M}_.-]+\s*\})(?!\})/gu;
+  return (text.match(pattern) || []).map(t => t.replace(/\s/g, '')).sort();
+}
+
+function createChecker(source, { allowExtra = [] } = {}) {
+  if (!Array.isArray(allowExtra)) throw new TypeError('allowExtra must be an array');
+  const allowed = new Set();
+  for (const path of allowExtra) {
+    if (typeof path !== 'string' || !path.startsWith('/') || /~(?![01])/.test(path)) {
+      throw new TypeError('Each allowExtra entry must be a JSON Pointer starting with /');
+    }
+    allowed.add(path);
+  }
+  validate(source, 'source');
+  return target => compareTarget(source, target, allowed);
+}
+
+function compare(source, target, options) {
+  return createChecker(source, options)(target);
+}
+
+function compareTarget(source, target, allowed) {
+  validate(target, 'target');
+  const issues = [];
+  function visit(left, right, parent) {
+    const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+    for (const key of [...keys].sort()) {
+      const path = pathOf(parent, key);
+      if (!Object.hasOwn(right, key)) {
+        issues.push({ path, code: 'missing' });
+      } else if (!Object.hasOwn(left, key)) {
+        if (!allowed.has(path)) issues.push({ path, code: 'extra' });
+      } else if (typeof left[key] !== typeof right[key]) {
+        issues.push({ path, code: 'type' });
+      } else if (isMap(left[key])) {
+        visit(left[key], right[key], path);
+      } else if (left[key].trim() && !right[key].trim()) {
+        issues.push({ path, code: 'blank' });
+      } else {
+        const expected = tokens(left[key]);
+        const actual = tokens(right[key]);
+        if (expected.join('|') !== actual.join('|')) {
+          issues.push({ path, code: 'placeholder', expected, actual });
+        }
+      }
+    }
+  }
+  visit(source, target, '');
+  return issues;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { compare, createChecker };
+}
+</script>
+<script>
+'use strict';
+
+// Each entry pairs Turkish with English.
+const messages = {
+  title: ["Aktar · Proje çalışma alanı","Aktar · Project workspace"],
+  workspace: ["ÇALIŞMA ALANI","WORKSPACE"],
+  offline: ["● Çevrimdışı","● Offline"],
+  accounts: ["Hesap bağlantısı yok.","No accounts connected."],
+  local: ["Projen bu sekmede kalır.","Your project stays in this tab."],
+  newProject: ["Yeni proje","New project"],
+  open: ["Aç","Open"],
+  save: ["Projeyi kaydet ↓","Save project ↓"],
+  memory: ["Proje hafızası","Project notes"],
+  project: ["Proje adı","Project name"],
+  goal: ["Amaç","Goal"],
+  notes: ["Son durum ve kararlar","Progress and decisions"],
+  next: ["Sıradaki görev","Next task"],
+  saveHint: ["Devam etmek için projeni JSON olarak kaydet. Daha sonra “Aç” ile geri yükleyebilirsin.","Save your project as JSON to continue later. Use “Open” to restore it."],
+  tag: ["AKTARIM","HANDOFF"],
+  target: ["Hedef asistan","Target assistant"],
+  handoff: ["Aktarım metni","Handoff text"],
+  copy: ["Metni kopyala","Copy text"],
+  md: [".md indir","Download .md"],
+  trimTitle: ["Bağlama eklenecek notlar","Notes to include"],
+  trimHint: ["Notları boş satırla ayır. Aynı paragrafların ilkini korur ve boş satırları azaltır. Kod blokları için biçim değişebilir.","Separate notes with blank lines. Only the first copy of each paragraph is kept. Extra blank lines are removed. Code formatting may change."],
+  raw: ["Ham metin","Original text"],
+  reduce: ["Tekrarları çıkar","Remove duplicates"],
+  review: ["Gözden geçir","Review"],
+  append: ["Proje notlarına ekle","Add to project notes"],
+  tokens: ["Token tahmini karakter sayısının dörde bölünmesiyle hesaplanır. Gerçek tüketim modele ve dile göre değişir.","Token estimates divide the character count by four. Actual usage varies by model and language."],
+  usage: ["Kullanım kayıtları","Usage records"],
+  quotaHint: ["Her asistan için kendi hesabında gördüğün bir sınırı kaydet. Yüzdeyi bilmiyorsan boş bırak. Değerler otomatik yenilenmez.","Enter one limit from each account. Leave the percentage blank if unknown. Values are updated manually."],
+  quotaFooter: ["Kayıtlar proje dosyasına eklenir. Bu ekran gerçek zamanlı hesap verisi göstermez.","Records are saved in your project file. This view does not show live account data."],
+  codeTitle: ["JavaScript ön kontrolü","JavaScript preflight"],
+  codeHint: ["Metni çalıştırmadan hata ayıklama satırlarını, gevşek eşitliği ve boş hata yakalama bloklarını işaretler. Yorumlarda ve dizgilerde yanlış uyarı verebilir.","Flags debugger statements, loose equality and empty catch blocks without running your code. Comments and strings may trigger false positives."],
+  codeInput: ["Kod","Code"],
+  scan: ["Satırları kontrol et","Check lines"],
+  add: ["Bulguları proje notlarına ekle","Add findings to project notes"],
+  jsonTitle: ["JSON çeviri kontrolü","JSON translation check"],
+  jsonHint: ["Kaynak ve çeviri metinlerini yapıştır. DilKontrol eksik, fazla veya boş alanları, tür farklarını ve değişken hatalarını bulur.","Paste your source and translation. DilKontrol checks for missing, extra or blank entries, type differences and placeholder mismatches."],
+  source: ["Kaynak JSON","Source JSON"],
+  translation: ["Çeviri JSON","Translation JSON"],
+  compare: ["Karşılaştır","Compare"],
+  footer: ["Aktar · Yalnızca proje hafızası ve kota kayıtları kaydedilir.","Aktar · Only project notes and quota records are saved."],
+  hint5: ["Projene bir ad ver","Name your project"],
+  hint4: ["Ne geliştiriyorsun?","What are you building?"],
+  hint3: ["Ne tamamlandı? Hangi kısıtlar önemli?","What is done? Which constraints matter?"],
+  hint2: ["Diğer asistandan ne istiyorsun?","What should the next assistant do?"],
+  hint1: ["Sohbetten gerekli bölümleri buraya yapıştır","Paste relevant excerpts from your chat"],
+  transfer: ['Proje aktarımı', 'Project handoff'],
+  transferIntro: ['Proje notlarını düzenle, hedef asistanı seç ve kaldığın yerden devam et.', 'Edit your notes, choose an assistant and pick up where you left off.'],
+  trim: ['Metin sadeleştir', 'Trim text'],
+  trimIntro: ['Tekrarlanan notları ayıkla ve aktarım boyutunu gör.', 'Remove repeated notes and estimate the size of your handoff.'],
+  quota: ['Kota takibi', 'Quota tracker'],
+  quotaIntro: ['Kullanım oranlarını ve yenilenme zamanlarını takip et.', 'Track usage and reset times in one place.'],
+  code: ['Kod kontrolü', 'Code check'],
+  codeIntro: ['JavaScript parçalarını üç basit kuralla tara.', 'Scan JavaScript snippets with three simple rules.'],
+  lang: ['DilKontrol', 'DilKontrol'],
+  langIntro: ['JSON çevirilerindeki sorunları bul ve proje notlarına taşı.', 'Find issues in JSON translations and add them to your notes.'],
+  demo: ['Örnek proje', 'Sample project'],
+  unnamed: ['İsimsiz proje', 'Untitled project'],
+  sampleGoal: ['Çeviri dosyalarındaki eksik anahtarları ve bozuk değişkenleri çevrimdışı bulmak.', 'Find missing keys and incorrect placeholders in translation files offline.'],
+  sampleNotes: ['Tarayıcıda birden fazla çeviri kontrol edilebiliyor. Dosyalar cihazda kalmalı.', 'The browser can check several translations. Files must stay on the device.'],
+  sampleNext: ['Düzenlenen çeviriyi ayrı bir JSON dosyası olarak indirme özelliğini ekle. Orijinal dosyayı koru.', 'Add a download for the edited translation as a separate JSON file. Keep the original intact.'],
+  ChatGPT: ['Önce elindeki bilgilerle bir plan çıkar. Eksik dosyaları belirt.', 'Start with a plan using the available information. List any missing files.'],
+  Claude: ['Kararları koru ve uygulanabilir bir çözüm ile doğrulama adımlarını sun.', 'Respect existing decisions. Propose a practical solution and explain how to verify it.'],
+  Antigravity: ['Önce çalışma alanındaki ilgili dosyaları incele. Değişikliklerini test et ve sonuçları bildir.', 'Inspect the relevant workspace files first. Test your changes and report the results.'],
+  empty: ['Proje notlarını yazdığında aktarım metni burada görünecek.', 'Enter your project notes to preview the handoff here.'],
+  hint: ['Metni gözden geçir, gizli bilgileri çıkar ve {app} sohbetine yapıştır. ¹ Yaklaşık 4 karakter bir token sayılır.', 'Review the text, remove sensitive details and paste it into {app}. ¹ Estimate based on four characters per token.'],
+  copied: ['Aktarım metni kopyalandı.', 'Handoff copied.'],
+  selected: ['Metin seçildi. Ctrl+C veya ⌘C ile kopyala.', 'Text selected. Press Ctrl+C or ⌘C to copy.'],
+  manual: ['Elle giriş', 'Manual entry'],
+  limit: ['Sınır adı', 'Limit name'],
+  limitHint: ['Oturum, hafta…', 'Session, week…'],
+  used: ['Kullanılan %', 'Used %'],
+  reset: ['Yenilenme', 'Resets at'],
+  replace: ['Açık notlar ve geçici metinler temizlenecek. Devam edilsin mi?', 'Clear current notes and temporary text and continue?'],
+  saved: ['Proje ve kotalar için JSON indirmesi başlatıldı.', 'Started downloading your project and quotas as JSON.'],
+  opened: ['Proje açıldı.', 'Project opened.'],
+  badFile: ['Dosya açılamadı. Aktar ile kaydedilmiş bir proje JSON dosyası seç.', 'Unable to open file. Choose a project JSON file saved by Aktar.'],
+  needText: ['Önce bir metin gir.', 'Enter some text first.'],
+  added: ['Proje notlarına eklendi.', 'Added to project notes.'],
+  chars: ['karakter · yaklaşık', 'characters · about'],
+  unit: ['token', 'tokens'],
+  ok: ['Bu kontrollerde sorun bulunmadı.', 'No issues found by these checks.'],
+  needCode: ['Önce bir kod parçası gir.', 'Enter a code snippet first.'],
+  line: ['Satır', 'Line'],
+  debug: ['debugger ifadesini kontrol et.', 'Check the debugger statement.'],
+  loose: ['Tür dönüşümü yapan karşılaştırmayı gözden geçir.', 'Review the loose equality comparison.'],
+  catch: ['Boş catch bloğunda hata kaybolabilir.', 'An empty catch block may hide an error.'],
+  codeNotes: ['JavaScript inceleme notları', 'JavaScript review notes'],
+  extra: ['Fazla anahtar', 'Extra key'],
+  missing: ['Eksik anahtar', 'Missing key'],
+  placeholder: ['Değişken hatası', 'Placeholder mismatch'],
+  type: ['Tür farkı', 'Type mismatch'],
+  blank: ['Boş metin', 'Blank text'],
+  invalid: ['geçersiz. İç içe nesneler ve metinlerden oluşan JSON gir.', 'is invalid. Use a JSON object containing strings or nested objects.'],
+  path: ['Yol', 'Path'],
+  langNotes: ['Çeviri inceleme notları', 'Translation review notes']
+};
+
+function translate(key, language) {
+  return messages[key][language === 'en' ? 1 : 0];
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, translate };
+</script>
+<script>
+'use strict';
+
+const apps = ['ChatGPT', 'Claude', 'Antigravity'];
+const memory = ['project', 'goal', 'notes', 'next'];
+const count = text => Math.ceil(Array.from(text).length / 4);
+
+function handoff(values, provider, t) {
+  const [name, ...parts] = values.map(value => value.trim());
+  if (!parts.some(Boolean)) return '';
+  const blocks = name ? ['# ' + name] : [];
+  parts.forEach((value, i) => {
+    if (value) blocks.push('## ' + t(memory[i + 1]) + '\n' + value);
+  });
+  return [...blocks, t(apps[provider])].join('\n\n');
+}
+
+function parseProject(text) {
+  const data = JSON.parse(text);
+  const strings = (row, size) => Array.isArray(row) && row.length === size &&
+    row.every(value => typeof value === 'string');
+  if (data?.format !== 'aktar-1' || !strings(data.memory, 4) ||
+      !Array.isArray(data.quota) || data.quota.length !== apps.length ||
+      !data.quota.every(row => strings(row, 3))) {
+    throw new TypeError('Invalid Aktar project');
+  }
+  return data;
+}
+
+function deduplicate(text) {
+  const paragraphs = text.replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/);
+  return [...new Set(paragraphs.map(s => s.trim()).filter(Boolean))].join('\n\n');
+}
+
+function scanCode(code, t) {
+  const rules = [
+    [/\bdebugger\b/, 'debug'],
+    [/(?<![=!])(?:==|!=)(?!=)/, 'loose'],
+    [/\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/, 'catch']
+  ];
+  const results = [];
+  code.split('\n').forEach((line, i) => {
+    for (const [re, key] of rules) {
+      if (re.test(line)) results.push(t('line') + ' ' + (i + 1) + ' · ' + t(key));
+    }
+  });
+  return results;
+}
+
+function describeIssue(issue, t) {
+  const details = [t(issue.code), issue.path];
+  if (issue.expected) {
+    const list = items => items.join(', ') || '∅';
+    details.push(list(issue.expected) + ' → ' + list(issue.actual));
+  }
+  return details.join(' · ');
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { apps, count, handoff, parseProject, deduplicate, scanCode, describeIssue };
+}
+</script>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const sections = {
+  transfer: 'M3 7h17l-4-4m5 14H4l4 4',
+  trim: 'M5 5h14M5 10h10M5 15h14M5 20h7',
+  quota: 'M3 17a10 10 0 1 1 18 0M12 14l5-6M6 17h12',
+  code: 'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+  lang: 'M2 5h12M8 2v3M12 5q-1 9-10 12M4 8q1 4 7 7m1 6 5-13 5 13m-8-4h6'
+};
+let language = 'tr', active = 'transfer', provider = 0;
+let timer, dirty = false, demo = true;
+const t = key => translate(key, language);
+const values = () => memory.map(key => $(key).value);
+const tools = ['raw', 'clean', 'js', 'src', 'dst'];
+
+function toast(key) {
+  clearTimeout(timer);
+  $('toast').hidden = false;
+  $('toast').textContent = t(key);
+  timer = setTimeout(() => $('toast').hidden = true, 3400);
+}
+
+function go(tab) {
+  active = tab;
+  for (const id of Object.keys(sections)) {
+    $(id).hidden = id !== tab;
+    $('nav-' + id).setAttribute('aria-current', id === tab ? 'page' : 'false');
+  }
+  $('title').textContent = t(tab);
+  $('intro').textContent = t(tab + 'Intro');
+  window.scrollTo(0, 0);
+}
+
+for (const [id, path] of Object.entries(sections)) {
+  const button = document.createElement('button');
+  button.id = 'nav-' + id;
+  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg><span data-i18n="' + id + '"></span>';
+  button.onclick = () => go(id);
+  $('nav').append(button);
+}
+
+function preview() {
+  const name = $('project').value.trim() || t('unnamed');
+  $('crumb').textContent = (demo ? t('demo') + ' · ' : '') + name;
+  const md = handoff(values(), provider, t);
+  $('preview').textContent = md || t('empty');
+  $('size').textContent = md ? '≈ ' + count(md) + ' ' + t('unit') + '¹' : '';
+  $('copy').disabled = $('md').disabled = !md;
+  $('targetHint').textContent = t('hint').replace('{app}', apps[provider]);
+  Array.from($('providers').children).forEach((button, i) =>
+    button.setAttribute('aria-pressed', i === provider));
+}
+
+function changed() {
+  demo = false;
+  dirty = true;
+  preview();
+}
+for (const key of memory) $(key).oninput = changed;
+Array.from($('providers').children).forEach((button, i) => {
+  button.onclick = () => { provider = i; preview(); };
+});
+
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('preview').textContent);
+    toast('copied');
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($('preview'));
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    toast('selected');
+  }
+};
+
+function download(filename, text, type) {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = URL.createObjectURL(new Blob([text], {type}));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+}
+$('md').onclick = () => download('aktar-' + apps[provider] + '.md',
+  $('preview').textContent, 'text/markdown;charset=utf-8');
+
+const rows = apps.map(name => {
+  const row = document.createElement('div');
+  row.className = 'quota';
+  row.innerHTML = '<div><strong></strong><small data-i18n="manual"></small></div>' +
+    '<label><span data-i18n="limit"></span><input maxlength="60" data-placeholder="limitHint"></label>' +
+    '<label><span data-i18n="used"></span><input type="number" min="0" max="100" step="any" placeholder="—"><progress max="100" value="0"></progress></label>' +
+    '<label><span data-i18n="reset"></span><input type="datetime-local"></label>';
+  row.querySelector('strong').textContent = name;
+  const fields = Array.from(row.querySelectorAll('input'));
+  const meter = row.querySelector('progress');
+  function refresh() {
+    meter.value = Number(fields[1].value);
+    meter.style.visibility = fields[1].value === '' ? 'hidden' : 'visible';
+  }
+  fields.forEach(field => field.oninput = () => { dirty = true; refresh(); });
+  $('quotaRows').append(row);
+  return {fields, refresh};
+});
+
+function openProject(notes, quota = []) {
+  for (const id of tools) $(id).value = '';
+  for (const id of ['findings', 'differences', 'delta']) $(id).textContent = '';
+  $('addCode').hidden = $('addLang').hidden = true;
+  provider = 0;
+  dirty = demo = false;
+  memory.forEach((key, i) => $(key).value = notes[i] || '');
+  rows.forEach(({fields, refresh}, i) => {
+    fields.forEach((field, j) => field.value = quota[i]?.[j] || '');
+    refresh();
+  });
+  preview();
+  go('transfer');
+}
+function mayReplace() {
+  return (!dirty && !tools.some(key => $(key).value)) || confirm(t('replace'));
+}
+$('new').onclick = () => {
+  if (mayReplace()) { openProject([]); $('project').focus(); }
+};
+$('load').onclick = () => $('file').click();
+$('save').onclick = () => {
+  for (const {fields} of rows) {
+    for (const field of fields) {
+      if (!field.validity.valid) { go('quota'); field.reportValidity(); return; }
+    }
+  }
+  const quota = rows.map(row => row.fields.map(field => field.value));
+  const data = {format: 'aktar-1', memory: values(), quota};
+  const filename = language === 'en' ? 'aktar-project.json' : 'aktar-proje.json';
+  download(filename, JSON.stringify(data, null, 2), 'application/json');
+  dirty = false;
+  toast('saved');
+};
+$('file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  try {
+    const data = parseProject(await file.text());
+    if (mayReplace()) { openProject(data.memory, data.quota); toast('opened'); }
+  } catch { toast('badFile'); }
+};
+
+function append(text) {
+  if (!text.trim()) return toast('needText');
+  $('notes').value = [$('notes').value.trim(), text.trim()].filter(Boolean).join('\n\n');
+  changed();
+  go('transfer');
+  toast('added');
+}
+function delta() {
+  const a = $('raw').value, b = $('clean').value;
+  $('delta').textContent = Array.from(a).length + ' → ' + Array.from(b).length +
+    ' ' + t('chars') + ' ' + count(a) + ' → ' + count(b) + ' ' + t('unit');
+}
+$('raw').oninput = () => { $('clean').value = ''; $('delta').textContent = ''; };
+$('clean').oninput = () => $('delta').textContent = '';
+$('reduce').onclick = () => { $('clean').value = deduplicate($('raw').value); delta(); };
+$('append').onclick = () => append($('clean').value);
+
+function show(id, button, items) {
+  $(id).textContent = items.length ? items.join('\n') : t('ok');
+  $(button).hidden = !items.length;
+}
+$('js').oninput = () => { $('findings').textContent = ''; $('addCode').hidden = true; };
+$('scan').onclick = () => {
+  if (!$('js').value.trim()) return toast('needCode');
+  show('findings', 'addCode', scanCode($('js').value, t));
+};
+$('addCode').onclick = () => append(t('codeNotes') + '\n' + $('findings').textContent);
+$('src').oninput = $('dst').oninput = () => {
+  $('differences').textContent = '';
+  $('addLang').hidden = true;
+};
+$('compareBtn').onclick = () => {
+  let side = 'source';
+  try {
+    const check = createChecker(JSON.parse($('src').value.trim()));
+    side = 'translation';
+    const issues = check(JSON.parse($('dst').value.trim()));
+    show('differences', 'addLang', issues.map(issue => describeIssue(issue, t)));
+  } catch (error) {
+    $('differences').textContent = t(side) + ' ' + t('invalid') +
+      (error.path ? ' ' + t('path') + ' ' + error.path : '');
+    $('addLang').hidden = true;
+  }
+};
+$('addLang').onclick = () => append(t('langNotes') + '\n' + $('differences').textContent);
+
+function renderLanguage() {
+  document.documentElement.lang = language;
+  document.title = t('title');
+  $('locale').value = language;
+  $('toast').hidden = true;
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-placeholder]')) el.placeholder = t(el.dataset.placeholder);
+  if (demo) {
+    const sample = ['DilKontrol', t('sampleGoal'), t('sampleNotes'), t('sampleNext')];
+    memory.forEach((key, i) => $(key).value = sample[i]);
+  }
+  if ($('delta').textContent) delta();
+  if ($('findings').textContent) $('scan').onclick();
+  if ($('differences').textContent) $('compareBtn').onclick();
+  go(active);
+  preview();
+}
+$('locale').onchange = () => {
+  language = $('locale').value;
+  try { localStorage.setItem('aktar.language', language); } catch {}
+  renderLanguage();
+};
+try {
+  if (localStorage.getItem('aktar.language') === 'en') language = 'en';
+} catch {}
+rows.forEach(row => row.refresh());
+renderLanguage();
+</script>
+</body></html>
