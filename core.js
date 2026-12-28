@@ -5,7 +5,9 @@ const memory = ['project', 'goal', 'notes', 'next'];
 const count = text => Math.ceil(Array.from(text).length / 4);
 
 function handoff(values, provider, t) {
-  const [name, ...parts] = values.map(value => value.trim());
+  // Indentation at the start of a Markdown fence affects its contents.
+  const [name, ...parts] = values.map((value, i) =>
+    memory[i] === 'notes' && value.trim() ? value : value.trim());
   if (!parts.some(Boolean)) return '';
   const blocks = name ? ['# ' + name] : [];
   parts.forEach((value, i) => {
@@ -27,8 +29,49 @@ function parseProject(text) {
 }
 
 function deduplicate(text) {
-  const paragraphs = text.replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/);
-  return [...new Set(paragraphs.map(s => s.trim()).filter(Boolean))].join('\n\n');
+  const seen = new Set();
+  const output = [];
+  const paragraph = [];
+  let fence = '';
+  let blank = false;
+
+  function emit(value) {
+    if (blank && output.length) output.push('');
+    output.push(value);
+    blank = false;
+  }
+
+  function flush() {
+    const value = paragraph.join('\n').trim();
+    paragraph.length = 0;
+    if (value && !seen.has(value)) {
+      seen.add(value);
+      emit(value);
+    }
+  }
+
+  for (const line of text.replace(/\r\n?/g, '\n').split('\n')) {
+    // Copy fenced lines directly, including blank lines and unfinished examples.
+    if (fence) {
+      output.push(line);
+      const close = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(line);
+      if (close && close[1].startsWith(fence)) fence = '';
+      continue;
+    }
+    const open = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (open && (open[1][0] === '~' || !open[2].includes('`'))) {
+      flush();
+      fence = open[1];
+      emit(line);
+    } else if (/^[ \t]*$/.test(line)) {
+      flush();
+      blank = true;
+    } else {
+      paragraph.push(line);
+    }
+  }
+  flush();
+  return output.join('\n');
 }
 
 function scanCode(code, t) {

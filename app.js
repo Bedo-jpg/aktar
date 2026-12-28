@@ -151,7 +151,7 @@ $('file').onchange = async event => {
 
 function append(text) {
   if (!text.trim()) return toast('needText');
-  $('notes').value = [$('notes').value.trim(), text.trim()].filter(Boolean).join('\n\n');
+  $('notes').value = [$('notes').value, text].filter(value => value.trim()).join('\n\n');
   changed();
   go('transfer');
   toast('added');

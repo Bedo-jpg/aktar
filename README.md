@@ -13,14 +13,14 @@ Switch between ChatGPT, Claude and Antigravity without retyping the project brie
 
 ### Tools and limits
 
-- **Trim text** keeps the first copy of each paragraph. Review formatting before adding code. The estimate counts about four characters per token.
+- **Trim text** keeps the first copy of each paragraph. Top-level Markdown code blocks fenced with three or more backticks or tildes keep their indentation, blank lines and repetitions. An unclosed block is protected to the end of the input. The estimate counts about four characters per token.
 - **Quota tracker** records a limit, percentage used and reset time for each assistant. Enter updates manually.
 - **Code check** flags debugger statements, loose equality and empty catch blocks without executing JavaScript. Comments and strings can trigger false positives.
 - **DilKontrol** checks nested translation objects with string values. It reports missing, extra or blank entries, type differences and placeholder mismatches.
 
 Aktar runs offline. It does not connect to accounts, fetch chats or send notes to providers. Only the language preference is stored in the browser when available. Project JSON contains notes and quotas in plain text. Temporary tool inputs are discarded unless you add them to the notes. Switching languages leaves your own text unchanged.
 
-**Roadmap** — Protect fenced code blocks during cleanup, warn about unsaved edits before closing and support multiple limits per assistant.
+**Roadmap** — Warn about unsaved edits before closing and support multiple limits per assistant.
 
 ## Türkçe
 
@@ -33,14 +33,14 @@ ChatGPT, Claude ve Antigravity arasında geçiş yaparken projeyi baştan anlatm
 
 ### Araçlar ve sınırları
 
-- **Metin sadeleştir** tekrarlanan paragrafların ilkini korur. Kod eklemeden önce biçimi gözden geçir. Token tahmini yaklaşık dört karakteri bir token sayar.
+- **Metin sadeleştir** tekrarlanan paragrafların ilkini korur. En az üç ters tırnak veya yaklaşık işareti (~) ile çevrili üst düzey Markdown kod bloklarında girintiler, boş satırlar ve tekrarlar korunur. Kapanmamış bloklarda koruma metnin sonuna kadar sürer. Token tahmini yaklaşık dört karakteri bir token sayar.
 - **Kota takibi** her asistan için sınır adını, kullanım yüzdesini ve yenilenme zamanını kaydeder. Değerleri elle güncellersin.
 - **Kod kontrolü** JavaScript çalıştırmadan debugger ifadelerini, gevşek eşitliği ve boş catch bloklarını işaretler. Yorumlarda ve dizgilerde yanlış uyarı verebilir.
 - **DilKontrol** metin değerleri içeren iç içe JSON nesnelerini karşılaştırır. Eksik, fazla veya boş alanları, tür farklarını ve değişken hatalarını bildirir.
 
 Aktar çevrimdışı çalışır. Hesaplara bağlanmaz, sohbet geçmişini çekmez ve notlarını asistanlara göndermez. Tarayıcı izin verirse yalnızca dil tercihi hatırlanır. Proje JSON dosyasında notlar ve kota kayıtları düz metin olarak saklanır. Araçlara yazdığın geçici metinler ancak notlarına eklersen kaydedilir. Dil seçimi kendi yazdığın metinleri değiştirmez.
 
-**Yol haritası** — Sadeleştirme sırasında Markdown kod bloklarını korumak, kaydedilmemiş değişiklikler için sekmeyi kapatırken uyarmak ve asistan başına birden fazla sınırı desteklemek.
+**Yol haritası** — Kaydedilmemiş değişiklikler için sekmeyi kapatırken uyarmak ve asistan başına birden fazla sınırı desteklemek.
 
 ## Development / Geliştirme
 

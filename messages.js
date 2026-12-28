@@ -22,7 +22,7 @@ const messages = {
   copy: ["Metni kopyala","Copy text"],
   md: [".md indir","Download .md"],
   trimTitle: ["Bağlama eklenecek notlar","Notes to include"],
-  trimHint: ["Notları boş satırla ayır. Aynı paragrafların ilkini korur ve boş satırları azaltır. Kod blokları için biçim değişebilir.","Separate notes with blank lines. Only the first copy of each paragraph is kept. Extra blank lines are removed. Code formatting may change."],
+  trimHint: ["Notları boş satırla ayır. Tekrarlanan paragrafların ilki kalır. ``` veya ~~~ ile çevrili Markdown kod bloklarında girintiler ve tekrarlar korunur.","Separate notes with blank lines. Only the first copy of each paragraph is kept. Markdown code blocks fenced with ``` or ~~~ keep their indentation and repeated lines."],
   raw: ["Ham metin","Original text"],
   reduce: ["Tekrarları çıkar","Remove duplicates"],
   review: ["Gözden geçir","Review"],

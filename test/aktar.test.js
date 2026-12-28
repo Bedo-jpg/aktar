@@ -55,6 +55,31 @@ test('paragraphs are deduplicated in order and token estimates count Unicode cod
   assert.equal(count(''), 0);
 });
 
+test('duplicate prose is removed but every fenced example keeps its whitespace', () => {
+  const code = '  ```js\n  run();  \n\n    run();\n\n    run();\n\n\n  ```';
+  const input = ['Note', code, 'Note', code].join('\n\n');
+  assert.equal(deduplicate(input.replaceAll('\n', '\r\n')), ['Note', code, code].join('\n\n'));
+  assert.ok(handoff(['', '', code, ''], 0, en).includes(code));
+});
+
+test('a closer must match the marker, length and end of line', () => {
+  for (const marker of ['~~~~', '````']) {
+    const block = [marker + 'md', '```', '~~~', marker + ' text', '', 'X', '', 'X', '', marker + marker[0] + '\t'].join('\n');
+    assert.equal(deduplicate('X\n' + block + '\nX\n\nY\n\nY'), 'X\n' + block + '\n\nY');
+  }
+});
+
+test('unclosed code extends to the end and preserves trailing whitespace', () => {
+  const code = '~~~sh\n\n  echo hi\n\n  echo hi  \n\n';
+  assert.equal(deduplicate('A\n\nA\n\n' + code), 'A\n\n' + code);
+});
+
+test('inline code, short markers and invalid backtick info do not start fences', () => {
+  for (const line of ['Example ```', '~~', '```foo`bar']) {
+    assert.equal(deduplicate(line + '\n\nA\n\nA'), line + '\n\nA');
+  }
+});
+
 test('JavaScript checks skip strict equality and report localized line numbers', () => {
   const code = 'a === b; b !== c;\ndebugger;\na != b;\ncatch {}';
   assert.equal(scanCode(code, tr).length, 3);
