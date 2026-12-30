@@ -14,7 +14,7 @@ Switch between ChatGPT, Claude and Antigravity without retyping the project brie
 ### Tools and limits
 
 - **Trim text** keeps the first copy of each paragraph. Top-level Markdown code blocks fenced with three or more backticks or tildes keep their indentation, blank lines and repetitions. An unclosed block is protected to the end of the input. The estimate counts about four characters per token.
-- **Quota tracker** records a limit, percentage used and reset time for each assistant. Enter updates manually.
+- **Quota tracker** lets you record several limits per assistant. Choose **+ Add limit** to track session and weekly usage separately. Each row has its own name, percentage used and reset time. Enter updates manually. Leave unknown percentages blank. Choose **Remove** to delete an extra row.
 - **Code check** flags debugger statements, loose equality and empty catch blocks without executing JavaScript. Comments and strings can trigger false positives.
 - **DilKontrol** checks nested translation objects with string values. It reports missing, extra or blank entries, type differences and placeholder mismatches.
 
@@ -24,7 +24,11 @@ Aktar runs offline. It does not connect to accounts, fetch chats or send notes t
 
 A banner shows unsaved project or quota edits and flags temporary text in the tools. Aktar requests a browser warning on close or reload while either remains. Reverting edits clears the project warning. Starting a JSON download also clears it, so check that the download completed. Copy any temporary text you need separately. The browser controls the dialog and may skip it, especially on mobile. There is no autosave.
 
-**Roadmap** — Support multiple limits per assistant.
+### Project compatibility
+
+Aktar opens older `aktar-1` projects. With one row per assistant, it still saves in that format. If any assistant has extra rows, it saves as `aktar-2`. Open these files in the updated app. Quotas stay out of Markdown handoffs.
+
+**Roadmap** — Highlight limits whose reset time has passed so you can update the usage manually.
 
 ## Türkçe
 
@@ -38,7 +42,7 @@ ChatGPT, Claude ve Antigravity arasında geçiş yaparken projeyi baştan anlatm
 ### Araçlar ve sınırları
 
 - **Metin sadeleştir** tekrarlanan paragrafların ilkini korur. En az üç ters tırnak veya yaklaşık işareti (~) ile çevrili üst düzey Markdown kod bloklarında girintiler, boş satırlar ve tekrarlar korunur. Kapanmamış bloklarda koruma metnin sonuna kadar sürer. Token tahmini yaklaşık dört karakteri bir token sayar.
-- **Kota takibi** her asistan için sınır adını, kullanım yüzdesini ve yenilenme zamanını kaydeder. Değerleri elle güncellersin.
+- **Kota takibi** her asistan için birden fazla sınır kaydetmeni sağlar. Oturum ve haftalık kullanım için **+ Sınır ekle** ile ayrı satırlar oluştur. Her satırın adı, kullanım yüzdesi ve yenilenme zamanı bağımsızdır. Değerleri elle güncelle. Bilmediğin yüzdeleri boş bırak. Fazladan bir satırı silmek için **Kaldır** düğmesine bas.
 - **Kod kontrolü** JavaScript çalıştırmadan debugger ifadelerini, gevşek eşitliği ve boş catch bloklarını işaretler. Yorumlarda ve dizgilerde yanlış uyarı verebilir.
 - **DilKontrol** metin değerleri içeren iç içe JSON nesnelerini karşılaştırır. Eksik, fazla veya boş alanları, tür farklarını ve değişken hatalarını bildirir.
 
@@ -48,7 +52,11 @@ Aktar çevrimdışı çalışır. Hesaplara bağlanmaz, sohbet geçmişini çekm
 
 Üstteki uyarı, kaydedilmemiş proje veya kota değişikliklerini ve araçlardaki geçici metinleri gösterir. Bunlardan biri varsa Aktar, sekmeyi kapatırken veya yenilerken tarayıcıdan onay ister. Değişiklikleri geri aldığında ya da JSON indirmesini başlattığında proje uyarısı kalkar. İndirmenin tamamlandığını kontrol et. Gerekli geçici metinleri ayrıca kopyala. Tarayıcı özellikle mobilde onay penceresini göstermeyebilir. Otomatik kayıt yoktur.
 
-**Yol haritası** — Asistan başına birden fazla sınırı desteklemek.
+### Proje uyumluluğu
+
+Aktar eski `aktar-1` projelerini açar. Her asistanda tek satır varsa aynı biçimde kaydeder. Herhangi bir asistana ek satır koyarsan dosyayı `aktar-2` biçiminde kaydeder. Bu dosyaları güncel uygulamayla aç. Kotalar Markdown aktarımına eklenmez.
+
+**Yol haritası** — Kullanım değerlerini elle güncelleyebilmen için yenilenme zamanı geçen sınırları işaretlemek.
 
 ## Development / Geliştirme
 

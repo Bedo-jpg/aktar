@@ -86,29 +86,68 @@ function download(filename, text, type) {
 $('md').onclick = () => download('aktar-' + apps[provider] + '.md',
   $('preview').textContent, 'text/markdown;charset=utf-8');
 
-const rows = apps.map(name => {
+function localize(root) {
+  for (const el of root.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of root.querySelectorAll('[data-placeholder]')) el.placeholder = t(el.dataset.placeholder);
+}
+
+function addQuotaRow(list, data = ['', '', '']) {
   const row = document.createElement('div');
   row.className = 'quota';
-  row.innerHTML = '<div><strong></strong><small data-i18n="manual"></small></div>' +
-    '<label><span data-i18n="limit"></span><input maxlength="60" data-placeholder="limitHint"></label>' +
+  row.innerHTML = '<label><span data-i18n="limit"></span><input maxlength="60" data-placeholder="limitHint"></label>' +
     '<label><span data-i18n="used"></span><input type="number" min="0" max="100" step="any" placeholder="—"><progress max="100" value="0"></progress></label>' +
-    '<label><span data-i18n="reset"></span><input type="datetime-local"></label>';
-  row.querySelector('strong').textContent = name;
+    '<label><span data-i18n="reset"></span><input type="datetime-local"></label>' +
+    '<button type="button" data-i18n="removeLimit"></button>';
+  localize(row);
   const fields = Array.from(row.querySelectorAll('input'));
   const meter = row.querySelector('progress');
   function refresh() {
     meter.value = Number(fields[1].value);
     meter.style.visibility = fields[1].value === '' ? 'hidden' : 'visible';
   }
-  fields.forEach(field => field.oninput = () => { refresh(); refreshGuard(); });
-  $('quotaRows').append(row);
-  return {fields, refresh};
+  fields.forEach((field, i) => {
+    field.value = data[i];
+    field.oninput = () => { refresh(); refreshGuard(); };
+  });
+  row.querySelector('button').onclick = () => {
+    if (list.childElementCount === 1) return;
+    if (fields.some(field => field.value || field.validity.badInput) && !confirm(t('confirmLimit'))) return;
+    const neighbor = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    neighbor.querySelector('input').focus();
+    refreshGuard();
+  };
+  list.append(row);
+  refresh();
+  return fields[0];
+}
+
+const quotaLists = apps.map(name => {
+  const group = document.createElement('div');
+  group.className = 'quota-group';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', name);
+  group.innerHTML = '<div class="bar"><strong></strong><small data-i18n="manual"></small>' +
+    '<button type="button" data-i18n="addLimit"></button></div><div class="limit-list"></div>';
+  group.querySelector('strong').textContent = name;
+  const list = group.querySelector('.limit-list');
+  group.querySelector('button').onclick = () => {
+    addQuotaRow(list).focus();
+    refreshGuard();
+  };
+  $('quotaRows').append(group);
+  addQuotaRow(list);
+  return list;
 });
 
+function readQuotas() {
+  return quotaLists.map(list => Array.from(list.children, row =>
+    Array.from(row.querySelectorAll('input'), field => field.validity.badInput ? null : field.value)));
+}
+
 function projectFields() {
-  const quotas = rows.flatMap(row => row.fields.map(field =>
-    field.validity.badInput ? null : field.value));
-  return [...values(), ...quotas];
+  // Keep row boundaries and assistant ownership in the unsaved-change comparison.
+  return [...values(), ...readQuotas().map(group => JSON.stringify(group))];
 }
 
 let savedFields = projectFields();
@@ -126,9 +165,10 @@ function openProject(notes, quota = []) {
   provider = 0;
   demo = false;
   memory.forEach((key, i) => $(key).value = notes[i] || '');
-  rows.forEach(({fields, refresh}, i) => {
-    fields.forEach((field, j) => field.value = quota[i]?.[j] || '');
-    refresh();
+  quotaLists.forEach((list, i) => {
+    list.replaceChildren();
+    if (quota[i]) quota[i].forEach(data => addQuotaRow(list, data));
+    else addQuotaRow(list);
   });
   savedFields = projectFields();
   refreshGuard();
@@ -143,13 +183,10 @@ $('new').onclick = () => {
 };
 $('load').onclick = () => $('file').click();
 $('save').onclick = () => {
-  for (const {fields} of rows) {
-    for (const field of fields) {
-      if (!field.validity.valid) { go('quota'); field.reportValidity(); return; }
-    }
+  for (const field of $('quotaRows').querySelectorAll('input')) {
+    if (!field.validity.valid) { go('quota'); field.reportValidity(); return; }
   }
-  const quota = rows.map(row => row.fields.map(field => field.value));
-  const data = {format: 'aktar-1', memory: values(), quota};
+  const data = projectForSave(values(), readQuotas());
   const filename = language === 'en' ? 'aktar-project.json' : 'aktar-proje.json';
   download(filename, JSON.stringify(data, null, 2), 'application/json');
   savedFields = projectFields();
@@ -162,7 +199,7 @@ $('file').onchange = async event => {
   event.target.value = '';
   try {
     const data = parseProject(await file.text());
-    if (mayReplace()) { openProject(data.memory, data.quota); toast('opened'); }
+    if (mayReplace()) { openProject(data.memory, quotaGroups(data)); toast('opened'); }
   } catch { toast('badFile'); }
 };
 
@@ -218,8 +255,7 @@ function renderLanguage() {
   document.title = t('title');
   $('locale').value = language;
   $('toast').hidden = true;
-  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
-  for (const el of document.querySelectorAll('[data-placeholder]')) el.placeholder = t(el.dataset.placeholder);
+  localize(document);
   if (demo) {
     const sample = ['DilKontrol', t('sampleGoal'), t('sampleNotes'), t('sampleNext')];
     memory.forEach((key, i) => $(key).value = sample[i]);
@@ -241,5 +277,4 @@ $('locale').onchange = () => {
 try {
   if (localStorage.getItem('aktar.language') === 'en') language = 'en';
 } catch {}
-rows.forEach(row => row.refresh());
 renderLanguage();

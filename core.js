@@ -32,13 +32,26 @@ function handoff(values, provider, t) {
   return [...blocks, t(apps[provider])].join('\n\n');
 }
 
+function quotaGroups(project) {
+  return project.format === 'aktar-1' ? project.quota.map(row => [row]) : project.quota;
+}
+
+function projectForSave(notes, groups) {
+  // Legacy readers only know one row per assistant. Never silently drop extra rows.
+  if (groups.every(group => group.length === 1)) {
+    return { format: 'aktar-1', memory: notes, quota: groups.map(group => group[0]) };
+  }
+  return { format: 'aktar-2', memory: notes, quota: groups };
+}
+
 function parseProject(text) {
   const data = JSON.parse(text);
   const strings = (row, size) => Array.isArray(row) && row.length === size &&
     row.every(value => typeof value === 'string');
-  if (data?.format !== 'aktar-1' || !strings(data.memory, 4) ||
+  if (!['aktar-1', 'aktar-2'].includes(data?.format) || !strings(data.memory, 4) ||
       !Array.isArray(data.quota) || data.quota.length !== apps.length ||
-      !data.quota.every(row => strings(row, 3))) {
+      !quotaGroups(data).every(group => Array.isArray(group) && group.length > 0 &&
+        group.every(row => strings(row, 3)))) {
     throw new TypeError('Invalid Aktar project');
   }
   return data;
@@ -115,5 +128,6 @@ function describeIssue(issue, t) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { apps, count, handoff, parseProject, deduplicate, scanCode, describeIssue, updateLeaveGuard };
+  module.exports = { apps, count, handoff, parseProject, quotaGroups, projectForSave,
+    deduplicate, scanCode, describeIssue, updateLeaveGuard };
 }

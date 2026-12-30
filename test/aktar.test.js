@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { messages, translate } = require('../messages');
-const { updateLeaveGuard } = require('../core');
+const { updateLeaveGuard, quotaGroups, projectForSave } = require('../core');
 const { apps, count, handoff, parseProject, deduplicate, scanCode, describeIssue } = require('../core');
 const { compare } = require('../vendor/compare');
 const build = require('../build.cjs');
@@ -40,6 +40,35 @@ test('original project format round trips across languages', () => {
   const data = parseProject(JSON.stringify(project));
   assert.deepEqual(data, project);
   assert.doesNotMatch(handoff(data.memory, 1, en), /55.5|hafta|weekly/);
+});
+
+test('single-limit projects keep the original file format without changing values', () => {
+  const groups = quotaGroups(parseProject(JSON.stringify(project)));
+  assert.deepEqual(groups, project.quota.map(row => [row]));
+  assert.deepEqual(projectForSave(project.memory, groups), project);
+});
+
+test('multi-limit projects keep order, duplicate names and independent reset times', () => {
+  const groups = quotaGroups(project);
+  groups[0].push(['weekly', '100', '2027-01-05T12:30']);
+  groups[2].push(['aylık', '0.5', ''], ['oturum', '', '2027-01-01T00:00']);
+  const data = projectForSave(project.memory, groups);
+  assert.equal(data.format, 'aktar-2');
+  const loaded = parseProject(JSON.stringify(data));
+  assert.deepEqual(quotaGroups(loaded), groups);
+  assert.doesNotMatch(handoff(loaded.memory, 2, tr), /aylık|weekly|2027/);
+  assert.deepEqual(projectForSave(loaded.memory, groups.map(group => group.slice(0, 1))), project);
+});
+
+test('multi-limit files reject missing assistants, empty groups and mixed formats', () => {
+  const groups = project.quota.map(row => [row]);
+  const invalid = [[], null, {}, project.quota[1], [['name', 50, '']], [['missing']]];
+  for (const group of invalid) {
+    const quota = [groups[0], group, groups[2]];
+    assert.throws(() => parseProject(JSON.stringify({...project, format: 'aktar-2', quota})));
+  }
+  assert.throws(() => parseProject(JSON.stringify({...project, format: 'aktar-2', quota: groups.slice(1)})));
+  assert.throws(() => parseProject(JSON.stringify({...project, quota: groups})));
 });
 
 function leavingIsBlocked(target) {
