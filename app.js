@@ -9,7 +9,7 @@ const sections = {
   lang: 'M2 5h12M8 2v3M12 5q-1 9-10 12M4 8q1 4 7 7m1 6 5-13 5 13m-8-4h6'
 };
 let language = 'tr', active = 'transfer', provider = 0;
-let timer, dirty = false, demo = true;
+let timer, demo = true;
 const t = key => translate(key, language);
 const values = () => memory.map(key => $(key).value);
 const tools = ['raw', 'clean', 'js', 'src', 'dst'];
@@ -54,7 +54,7 @@ function preview() {
 
 function changed() {
   demo = false;
-  dirty = true;
+  refreshGuard();
   preview();
 }
 for (const key of memory) $(key).oninput = changed;
@@ -100,27 +100,43 @@ const rows = apps.map(name => {
     meter.value = Number(fields[1].value);
     meter.style.visibility = fields[1].value === '' ? 'hidden' : 'visible';
   }
-  fields.forEach(field => field.oninput = () => { dirty = true; refresh(); });
+  fields.forEach(field => field.oninput = () => { refresh(); refreshGuard(); });
   $('quotaRows').append(row);
   return {fields, refresh};
 });
+
+function projectFields() {
+  const quotas = rows.flatMap(row => row.fields.map(field =>
+    field.validity.badInput ? null : field.value));
+  return [...values(), ...quotas];
+}
+
+let savedFields = projectFields();
+function refreshGuard() {
+  const key = updateLeaveGuard(window, savedFields, projectFields(), tools.some(id => $(id).value));
+  const message = key ? t(key) : '';
+  if ($('changeStatus').textContent !== message) $('changeStatus').textContent = message;
+  return key;
+}
 
 function openProject(notes, quota = []) {
   for (const id of tools) $(id).value = '';
   for (const id of ['findings', 'differences', 'delta']) $(id).textContent = '';
   $('addCode').hidden = $('addLang').hidden = true;
   provider = 0;
-  dirty = demo = false;
+  demo = false;
   memory.forEach((key, i) => $(key).value = notes[i] || '');
   rows.forEach(({fields, refresh}, i) => {
     fields.forEach((field, j) => field.value = quota[i]?.[j] || '');
     refresh();
   });
+  savedFields = projectFields();
+  refreshGuard();
   preview();
   go('transfer');
 }
 function mayReplace() {
-  return (!dirty && !tools.some(key => $(key).value)) || confirm(t('replace'));
+  return !refreshGuard() || confirm(t('replace'));
 }
 $('new').onclick = () => {
   if (mayReplace()) { openProject([]); $('project').focus(); }
@@ -136,7 +152,8 @@ $('save').onclick = () => {
   const data = {format: 'aktar-1', memory: values(), quota};
   const filename = language === 'en' ? 'aktar-project.json' : 'aktar-proje.json';
   download(filename, JSON.stringify(data, null, 2), 'application/json');
-  dirty = false;
+  savedFields = projectFields();
+  refreshGuard();
   toast('saved');
 };
 $('file').onchange = async event => {
@@ -194,6 +211,7 @@ $('compareBtn').onclick = () => {
   }
 };
 $('addLang').onclick = () => append(t('langNotes') + '\n' + $('differences').textContent);
+for (const id of tools) $(id).addEventListener('input', refreshGuard);
 
 function renderLanguage() {
   document.documentElement.lang = language;
@@ -205,7 +223,10 @@ function renderLanguage() {
   if (demo) {
     const sample = ['DilKontrol', t('sampleGoal'), t('sampleNotes'), t('sampleNext')];
     memory.forEach((key, i) => $(key).value = sample[i]);
+    // Translating the untouched sample must not mark quota edits as saved.
+    savedFields.splice(0, memory.length, ...values());
   }
+  refreshGuard();
   if ($('delta').textContent) delta();
   if ($('findings').textContent) $('scan').onclick();
   if ($('differences').textContent) $('compareBtn').onclick();

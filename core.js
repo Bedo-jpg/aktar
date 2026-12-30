@@ -4,6 +4,22 @@ const apps = ['ChatGPT', 'Claude', 'Antigravity'];
 const memory = ['project', 'goal', 'notes', 'next'];
 const count = text => Math.ceil(Array.from(text).length / 4);
 
+function requestLeaveConfirmation(event) {
+  event.preventDefault();
+}
+
+function updateLeaveGuard(target, saved, current, temporary) {
+  const changed = current.some((value, index) => value !== saved[index]);
+  // Reuse one listener and remove it as soon as there is nothing to lose.
+  if (changed || temporary) {
+    target.addEventListener('beforeunload', requestLeaveConfirmation);
+  } else {
+    target.removeEventListener('beforeunload', requestLeaveConfirmation);
+  }
+  if (changed) return temporary ? 'unsavedBoth' : 'unsaved';
+  return temporary ? 'temporary' : '';
+}
+
 function handoff(values, provider, t) {
   // Indentation at the start of a Markdown fence affects its contents.
   const [name, ...parts] = values.map((value, i) =>
@@ -99,5 +115,5 @@ function describeIssue(issue, t) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { apps, count, handoff, parseProject, deduplicate, scanCode, describeIssue };
+  module.exports = { apps, count, handoff, parseProject, deduplicate, scanCode, describeIssue, updateLeaveGuard };
 }

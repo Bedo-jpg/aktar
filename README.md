@@ -20,7 +20,11 @@ Switch between ChatGPT, Claude and Antigravity without retyping the project brie
 
 Aktar runs offline. It does not connect to accounts, fetch chats or send notes to providers. Only the language preference is stored in the browser when available. Project JSON contains notes and quotas in plain text. Temporary tool inputs are discarded unless you add them to the notes. Switching languages leaves your own text unchanged.
 
-**Roadmap** — Warn about unsaved edits before closing and support multiple limits per assistant.
+### Before closing
+
+A banner shows unsaved project or quota edits and flags temporary text in the tools. Aktar requests a browser warning on close or reload while either remains. Reverting edits clears the project warning. Starting a JSON download also clears it, so check that the download completed. Copy any temporary text you need separately. The browser controls the dialog and may skip it, especially on mobile. There is no autosave.
+
+**Roadmap** — Support multiple limits per assistant.
 
 ## Türkçe
 
@@ -40,7 +44,11 @@ ChatGPT, Claude ve Antigravity arasında geçiş yaparken projeyi baştan anlatm
 
 Aktar çevrimdışı çalışır. Hesaplara bağlanmaz, sohbet geçmişini çekmez ve notlarını asistanlara göndermez. Tarayıcı izin verirse yalnızca dil tercihi hatırlanır. Proje JSON dosyasında notlar ve kota kayıtları düz metin olarak saklanır. Araçlara yazdığın geçici metinler ancak notlarına eklersen kaydedilir. Dil seçimi kendi yazdığın metinleri değiştirmez.
 
-**Yol haritası** — Kaydedilmemiş değişiklikler için sekmeyi kapatırken uyarmak ve asistan başına birden fazla sınırı desteklemek.
+### Sekmeyi kapatmadan önce
+
+Üstteki uyarı, kaydedilmemiş proje veya kota değişikliklerini ve araçlardaki geçici metinleri gösterir. Bunlardan biri varsa Aktar, sekmeyi kapatırken veya yenilerken tarayıcıdan onay ister. Değişiklikleri geri aldığında ya da JSON indirmesini başlattığında proje uyarısı kalkar. İndirmenin tamamlandığını kontrol et. Gerekli geçici metinleri ayrıca kopyala. Tarayıcı özellikle mobilde onay penceresini göstermeyebilir. Otomatik kayıt yoktur.
+
+**Yol haritası** — Asistan başına birden fazla sınırı desteklemek.
 
 ## Development / Geliştirme
 

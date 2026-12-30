@@ -85,6 +85,7 @@ pre{height:240px}
 }
 
 [hidden]{display:none!important}
+#changeStatus:not(:empty){background:#fff2dc;color:#734111;padding:8px 4%;font-size:14px;border-bottom:1px solid #ecd4ae}
 .identity{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
 #crumb{max-width:100%;width:auto;min-width:0}
 #locale{background:#eef6ef;color:#173d36;border:1px solid #ceddd2;border-radius:9px;padding:8px;font:600 14px system-ui;min-height:40px;cursor:pointer}

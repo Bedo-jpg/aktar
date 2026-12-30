@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { messages, translate } = require('../messages');
+const { updateLeaveGuard } = require('../core');
 const { apps, count, handoff, parseProject, deduplicate, scanCode, describeIssue } = require('../core');
 const { compare } = require('../vendor/compare');
 const build = require('../build.cjs');
@@ -39,6 +40,44 @@ test('original project format round trips across languages', () => {
   const data = parseProject(JSON.stringify(project));
   assert.deepEqual(data, project);
   assert.doesNotMatch(handoff(data.memory, 1, en), /55.5|hafta|weekly/);
+});
+
+function leavingIsBlocked(target) {
+  return !target.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+}
+
+test('only actual changes to project or quota fields block leaving', () => {
+  const tab = new EventTarget();
+  const saved = [...project.memory, ...project.quota.flat()];
+  for (let i = 0; i < saved.length; i++) {
+    const current = saved.slice();
+    current[i] += '1';
+    assert.equal(updateLeaveGuard(tab, saved, current, false), 'unsaved');
+    assert.ok(leavingIsBlocked(tab));
+    current[i] = saved[i];
+    assert.equal(updateLeaveGuard(tab, saved, current, false), '');
+    assert.equal(leavingIsBlocked(tab), false);
+  }
+});
+
+test('saving a project leaves temporary tool text protected until it is cleared', () => {
+  const tab = new EventTarget();
+  const draft = ['Edit'];
+  assert.equal(updateLeaveGuard(tab, [''], draft, true), 'unsavedBoth');
+  assert.ok(leavingIsBlocked(tab));
+  assert.equal(updateLeaveGuard(tab, draft, draft, true), 'temporary');
+  assert.ok(leavingIsBlocked(tab));
+  assert.equal(updateLeaveGuard(tab, draft, draft, false), '');
+  assert.equal(leavingIsBlocked(tab), false);
+});
+
+test('independent tabs and both warning languages work without persistent storage', () => {
+  const a = new EventTarget(), b = new EventTarget();
+  const key = updateLeaveGuard(a, [''], ['new'], false);
+  assert.match(tr(key), /Kaydedilmemiş/);
+  assert.match(en(key), /Unsaved/);
+  assert.ok(leavingIsBlocked(a));
+  assert.equal(leavingIsBlocked(b), false);
 });
 
 test('malformed projects are rejected', () => {
