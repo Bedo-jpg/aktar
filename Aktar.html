@@ -61,6 +61,8 @@ label+button,label+.bar,.grid+button{margin-top:16px}
 .quota button{margin-top:27px;color:#913b2d}
 .quota:only-child button{display:none}
 .quota label{margin:0}
+.quota input.reset-due{border-color:#b96a18;background:#fff7e8}
+.quota .reset-note{display:block;color:#844406;font-size:13px;margin-top:5px;line-height:1.4}
 .quota progress{width:100%;accent-color:#268266;display:block;margin:6px 0}
 .findings{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0;line-height:1.8}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#173d36;color:white;padding:12px 20px;border-radius:12px;box-shadow:0 6px 22px #183c3325;max-width:90%;width:max-content}
@@ -369,6 +371,7 @@ const messages = {
   limitHint: ['Oturum, hafta…', 'Session, week…'],
   used: ['Kullanılan %', 'Used %'],
   reset: ['Yenilenme', 'Resets at'],
+  resetDue: ['Yenilenme zamanı geldi. Kullanımı kontrol et.', 'Reset time reached. Check your usage.'],
   unsaved: ['Kaydedilmemiş değişiklikler var. Kapatmadan önce projeyi kaydet.', 'Unsaved changes. Save your project before closing.'],
   temporary: ['Araçlardaki geçici metinler proje dosyasına kaydedilmez. Saklamak istediklerini kopyala.', 'Temporary tool inputs are excluded from the project file. Copy any text you want to keep.'],
   unsavedBoth: ['Kaydedilmemiş değişiklikler var. Geçici metinleri ayrıca kopyala ve projeyi kaydet.', 'Unsaved changes. Copy temporary tool inputs separately and save your project.'],
@@ -436,6 +439,20 @@ function handoff(values, provider, t) {
     if (value) blocks.push('## ' + t(memory[i + 1]) + '\n' + value);
   });
   return [...blocks, t(apps[provider])].join('\n\n');
+}
+
+function quotaResetStatus(times, now = Date.now()) {
+  let nextDelay = null;
+  const due = times.map(value => {
+    // datetime-local values have no offset. Interpret them in the device's time zone.
+    const reset = Date.parse(value);
+    if (!Number.isFinite(reset)) return false;
+    if (reset <= now) return true;
+    const delay = reset - now;
+    if (nextDelay === null || delay < nextDelay) nextDelay = delay;
+    return false;
+  });
+  return { due, nextDelay };
 }
 
 function quotaGroups(project) {
@@ -534,7 +551,7 @@ function describeIssue(issue, t) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { apps, count, handoff, parseProject, quotaGroups, projectForSave,
+  module.exports = { apps, count, handoff, parseProject, quotaGroups, projectForSave, quotaResetStatus,
     deduplicate, scanCode, describeIssue, updateLeaveGuard };
 }
 </script>
@@ -570,6 +587,7 @@ function go(tab) {
   }
   $('title').textContent = t(tab);
   $('intro').textContent = t(tab + 'Intro');
+  refreshResetNotices();
   window.scrollTo(0, 0);
 }
 
@@ -632,12 +650,31 @@ function localize(root) {
   for (const el of root.querySelectorAll('[data-placeholder]')) el.placeholder = t(el.dataset.placeholder);
 }
 
+let resetTimer;
+function refreshResetNotices() {
+  clearTimeout(resetTimer);
+  if (active !== 'quota' || document.hidden) return;
+  const inputs = Array.from($('quotaRows').querySelectorAll('input[type="datetime-local"]'));
+  const { due, nextDelay } = quotaResetStatus(inputs.map(input => input.value));
+  inputs.forEach((input, i) => {
+    input.classList.toggle('reset-due', due[i]);
+    input.parentElement.querySelector('.reset-note').hidden = !due[i];
+  });
+  // One timer for all rows. Recheck long waits to handle local clock changes.
+  if (nextDelay !== null) {
+    resetTimer = setTimeout(refreshResetNotices, Math.min(nextDelay, 60000));
+  }
+}
+document.addEventListener('visibilitychange', refreshResetNotices);
+window.addEventListener('focus', refreshResetNotices);
+
 function addQuotaRow(list, data = ['', '', '']) {
   const row = document.createElement('div');
   row.className = 'quota';
   row.innerHTML = '<label><span data-i18n="limit"></span><input maxlength="60" data-placeholder="limitHint"></label>' +
     '<label><span data-i18n="used"></span><input type="number" min="0" max="100" step="any" placeholder="—"><progress max="100" value="0"></progress></label>' +
-    '<label><span data-i18n="reset"></span><input type="datetime-local"></label>' +
+    '<label><span data-i18n="reset"></span><input type="datetime-local">' +
+    '<small class="reset-note" data-i18n="resetDue" hidden></small></label>' +
     '<button type="button" data-i18n="removeLimit"></button>';
   localize(row);
   const fields = Array.from(row.querySelectorAll('input'));
@@ -648,13 +685,18 @@ function addQuotaRow(list, data = ['', '', '']) {
   }
   fields.forEach((field, i) => {
     field.value = data[i];
-    field.oninput = () => { refresh(); refreshGuard(); };
+    field.oninput = () => {
+      refresh();
+      if (field.type === 'datetime-local') refreshResetNotices();
+      refreshGuard();
+    };
   });
   row.querySelector('button').onclick = () => {
     if (list.childElementCount === 1) return;
     if (fields.some(field => field.value || field.validity.badInput) && !confirm(t('confirmLimit'))) return;
     const neighbor = row.nextElementSibling || row.previousElementSibling;
     row.remove();
+    refreshResetNotices();
     neighbor.querySelector('input').focus();
     refreshGuard();
   };

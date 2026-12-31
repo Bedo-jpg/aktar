@@ -29,6 +29,7 @@ function go(tab) {
   }
   $('title').textContent = t(tab);
   $('intro').textContent = t(tab + 'Intro');
+  refreshResetNotices();
   window.scrollTo(0, 0);
 }
 
@@ -91,12 +92,31 @@ function localize(root) {
   for (const el of root.querySelectorAll('[data-placeholder]')) el.placeholder = t(el.dataset.placeholder);
 }
 
+let resetTimer;
+function refreshResetNotices() {
+  clearTimeout(resetTimer);
+  if (active !== 'quota' || document.hidden) return;
+  const inputs = Array.from($('quotaRows').querySelectorAll('input[type="datetime-local"]'));
+  const { due, nextDelay } = quotaResetStatus(inputs.map(input => input.value));
+  inputs.forEach((input, i) => {
+    input.classList.toggle('reset-due', due[i]);
+    input.parentElement.querySelector('.reset-note').hidden = !due[i];
+  });
+  // One timer for all rows. Recheck long waits to handle local clock changes.
+  if (nextDelay !== null) {
+    resetTimer = setTimeout(refreshResetNotices, Math.min(nextDelay, 60000));
+  }
+}
+document.addEventListener('visibilitychange', refreshResetNotices);
+window.addEventListener('focus', refreshResetNotices);
+
 function addQuotaRow(list, data = ['', '', '']) {
   const row = document.createElement('div');
   row.className = 'quota';
   row.innerHTML = '<label><span data-i18n="limit"></span><input maxlength="60" data-placeholder="limitHint"></label>' +
     '<label><span data-i18n="used"></span><input type="number" min="0" max="100" step="any" placeholder="—"><progress max="100" value="0"></progress></label>' +
-    '<label><span data-i18n="reset"></span><input type="datetime-local"></label>' +
+    '<label><span data-i18n="reset"></span><input type="datetime-local">' +
+    '<small class="reset-note" data-i18n="resetDue" hidden></small></label>' +
     '<button type="button" data-i18n="removeLimit"></button>';
   localize(row);
   const fields = Array.from(row.querySelectorAll('input'));
@@ -107,13 +127,18 @@ function addQuotaRow(list, data = ['', '', '']) {
   }
   fields.forEach((field, i) => {
     field.value = data[i];
-    field.oninput = () => { refresh(); refreshGuard(); };
+    field.oninput = () => {
+      refresh();
+      if (field.type === 'datetime-local') refreshResetNotices();
+      refreshGuard();
+    };
   });
   row.querySelector('button').onclick = () => {
     if (list.childElementCount === 1) return;
     if (fields.some(field => field.value || field.validity.badInput) && !confirm(t('confirmLimit'))) return;
     const neighbor = row.nextElementSibling || row.previousElementSibling;
     row.remove();
+    refreshResetNotices();
     neighbor.querySelector('input').focus();
     refreshGuard();
   };

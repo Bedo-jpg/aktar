@@ -77,6 +77,7 @@ const messages = {
   limitHint: ['Oturum, hafta…', 'Session, week…'],
   used: ['Kullanılan %', 'Used %'],
   reset: ['Yenilenme', 'Resets at'],
+  resetDue: ['Yenilenme zamanı geldi. Kullanımı kontrol et.', 'Reset time reached. Check your usage.'],
   unsaved: ['Kaydedilmemiş değişiklikler var. Kapatmadan önce projeyi kaydet.', 'Unsaved changes. Save your project before closing.'],
   temporary: ['Araçlardaki geçici metinler proje dosyasına kaydedilmez. Saklamak istediklerini kopyala.', 'Temporary tool inputs are excluded from the project file. Copy any text you want to keep.'],
   unsavedBoth: ['Kaydedilmemiş değişiklikler var. Geçici metinleri ayrıca kopyala ve projeyi kaydet.', 'Unsaved changes. Copy temporary tool inputs separately and save your project.'],

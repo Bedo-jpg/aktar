@@ -28,7 +28,11 @@ A banner shows unsaved project or quota edits and flags temporary text in the to
 
 Aktar opens older `aktar-1` projects. With one row per assistant, it still saves in that format. If any assistant has extra rows, it saves as `aktar-2`. Open these files in the updated app. Quotas stay out of Markdown handoffs.
 
-**Roadmap** — Highlight limits whose reset time has passed so you can update the usage manually.
+### Reset reminders
+
+The quota tracker highlights a row when the reset time you entered arrives, using the device's local time. The reminder updates while the tracker is open and when you return to it. Check the assistant's account page, update the usage manually and enter the next reset time or clear the date to dismiss the reminder. Aktar leaves the percentage unchanged and sends no background notifications.
+
+**Roadmap** — Show the next upcoming reset across assistants at the top of the quota tracker.
 
 ## Türkçe
 
@@ -56,7 +60,11 @@ Aktar çevrimdışı çalışır. Hesaplara bağlanmaz, sohbet geçmişini çekm
 
 Aktar eski `aktar-1` projelerini açar. Her asistanda tek satır varsa aynı biçimde kaydeder. Herhangi bir asistana ek satır koyarsan dosyayı `aktar-2` biçiminde kaydeder. Bu dosyaları güncel uygulamayla aç. Kotalar Markdown aktarımına eklenmez.
 
-**Yol haritası** — Kullanım değerlerini elle güncelleyebilmen için yenilenme zamanı geçen sınırları işaretlemek.
+### Yenilenme uyarıları
+
+Girdiğin yenilenme zamanı geldiğinde kota ekranı ilgili satırı işaretler. Aktar cihazın yerel saatini kullanır. Uyarılar ekran açıkken ve geri döndüğünde güncellenir. Hesabındaki kullanımı kontrol edip yüzdeyi elle güncelle. Uyarıyı kaldırmak için bir sonraki yenilenme zamanını gir veya tarihi temizle. Aktar yüzdeyi kendiliğinden değiştirmez ve arka planda bildirim göndermez.
+
+**Yol haritası** — Tüm asistanlar arasındaki en yakın yenilenme zamanını kota ekranının üstünde göstermek.
 
 ## Development / Geliştirme
 

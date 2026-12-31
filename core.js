@@ -32,6 +32,20 @@ function handoff(values, provider, t) {
   return [...blocks, t(apps[provider])].join('\n\n');
 }
 
+function quotaResetStatus(times, now = Date.now()) {
+  let nextDelay = null;
+  const due = times.map(value => {
+    // datetime-local values have no offset. Interpret them in the device's time zone.
+    const reset = Date.parse(value);
+    if (!Number.isFinite(reset)) return false;
+    if (reset <= now) return true;
+    const delay = reset - now;
+    if (nextDelay === null || delay < nextDelay) nextDelay = delay;
+    return false;
+  });
+  return { due, nextDelay };
+}
+
 function quotaGroups(project) {
   return project.format === 'aktar-1' ? project.quota.map(row => [row]) : project.quota;
 }
@@ -128,6 +142,6 @@ function describeIssue(issue, t) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { apps, count, handoff, parseProject, quotaGroups, projectForSave,
+  module.exports = { apps, count, handoff, parseProject, quotaGroups, projectForSave, quotaResetStatus,
     deduplicate, scanCode, describeIssue, updateLeaveGuard };
 }
