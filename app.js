@@ -97,7 +97,23 @@ function refreshResetNotices() {
   clearTimeout(resetTimer);
   if (active !== 'quota' || document.hidden) return;
   const inputs = Array.from($('quotaRows').querySelectorAll('input[type="datetime-local"]'));
-  const { due, nextDelay } = quotaResetStatus(inputs.map(input => input.value));
+  const now = Date.now();
+  const { due, nextDelay, nextIndices } = quotaResetStatus(inputs.map(input => input.value), now);
+  let summary = t('noReset');
+  if (nextDelay !== null) {
+    const date = new Intl.DateTimeFormat(language, {
+      dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23'
+    }).format(now + nextDelay);
+    const limits = nextIndices.map(i => {
+      const row = inputs[i].closest('.quota');
+      const name = row.closest('.quota-group').getAttribute('aria-label');
+      const label = row.querySelector('input').value.trim();
+      const number = Array.from(row.parentElement.children).indexOf(row) + 1;
+      return name + ' · ' + (label || t('unnamedLimit') + ' ' + number);
+    });
+    summary = [date, ...limits].join('\n');
+  }
+  if ($('nextReset').textContent !== summary) $('nextReset').textContent = summary;
   inputs.forEach((input, i) => {
     input.classList.toggle('reset-due', due[i]);
     input.parentElement.querySelector('.reset-note').hidden = !due[i];
@@ -129,7 +145,7 @@ function addQuotaRow(list, data = ['', '', '']) {
     field.value = data[i];
     field.oninput = () => {
       refresh();
-      if (field.type === 'datetime-local') refreshResetNotices();
+      if (field.type !== 'number') refreshResetNotices();
       refreshGuard();
     };
   });

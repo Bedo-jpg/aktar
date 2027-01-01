@@ -32,7 +32,9 @@ Aktar opens older `aktar-1` projects. With one row per assistant, it still saves
 
 The quota tracker highlights a row when the reset time you entered arrives, using the device's local time. The reminder updates while the tracker is open and when you return to it. Check the assistant's account page, update the usage manually and enter the next reset time or clear the date to dismiss the reminder. Aktar leaves the percentage unchanged and sends no background notifications.
 
-**Roadmap** — Show the next upcoming reset across assistants at the top of the quota tracker.
+The top of the tracker shows the earliest future reset in local time. If several limits reset together, the summary lists each assistant and limit. It updates when you edit a row or the displayed time arrives.
+
+**Roadmap** — Let users jump from the next reset summary to the matching quota row.
 
 ## Türkçe
 
@@ -64,7 +66,9 @@ Aktar eski `aktar-1` projelerini açar. Her asistanda tek satır varsa aynı bi�
 
 Girdiğin yenilenme zamanı geldiğinde kota ekranı ilgili satırı işaretler. Aktar cihazın yerel saatini kullanır. Uyarılar ekran açıkken ve geri döndüğünde güncellenir. Hesabındaki kullanımı kontrol edip yüzdeyi elle güncelle. Uyarıyı kaldırmak için bir sonraki yenilenme zamanını gir veya tarihi temizle. Aktar yüzdeyi kendiliğinden değiştirmez ve arka planda bildirim göndermez.
 
-**Yol haritası** — Tüm asistanlar arasındaki en yakın yenilenme zamanını kota ekranının üstünde göstermek.
+Kota ekranının üstünde en yakın yenilenme zamanı yerel saatle gösterilir. Aynı anda yenilenecek tüm asistanlar ve sınırlar birlikte listelenir. Satırı düzenlediğinde veya gösterilen saat geldiğinde özet güncellenir.
+
+**Yol haritası** — Yenilenme özetinden ilgili kota satırına geçiş eklemek.
 
 ## Development / Geliştirme
 

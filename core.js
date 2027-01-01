@@ -34,16 +34,21 @@ function handoff(values, provider, t) {
 
 function quotaResetStatus(times, now = Date.now()) {
   let nextDelay = null;
-  const due = times.map(value => {
+  const nextIndices = [];
+  const due = times.map((value, index) => {
     // datetime-local values have no offset. Interpret them in the device's time zone.
     const reset = Date.parse(value);
     if (!Number.isFinite(reset)) return false;
     if (reset <= now) return true;
     const delay = reset - now;
-    if (nextDelay === null || delay < nextDelay) nextDelay = delay;
+    if (nextDelay === null || delay < nextDelay) {
+      nextDelay = delay;
+      nextIndices.length = 0;
+    }
+    if (delay === nextDelay) nextIndices.push(index);
     return false;
   });
-  return { due, nextDelay };
+  return { due, nextDelay, nextIndices };
 }
 
 function quotaGroups(project) {

@@ -74,18 +74,18 @@ test('multi-limit files reject missing assistants, empty groups and mixed format
 test('quota reset becomes due at the entered local minute, including at midnight', () => {
   const midnight = new Date(2027, 0, 1, 0, 0).getTime();
   const times = ['2027-01-01T00:00'];
-  assert.deepEqual(quotaResetStatus(times, midnight - 1), { due: [false], nextDelay: 1 });
-  assert.deepEqual(quotaResetStatus(times, midnight), { due: [true], nextDelay: null });
-  assert.deepEqual(quotaResetStatus(times, midnight + 1), { due: [true], nextDelay: null });
+  assert.deepEqual(quotaResetStatus(times, midnight - 1), { due: [false], nextDelay: 1, nextIndices: [0] });
+  assert.deepEqual(quotaResetStatus(times, midnight), { due: [true], nextDelay: null, nextIndices: [] });
+  assert.deepEqual(quotaResetStatus(times, midnight + 1), { due: [true], nextDelay: null, nextIndices: [] });
 });
 
 test('quota notices skip unset dates and schedule the nearest future reset', () => {
   const now = new Date(2026, 11, 31, 12, 0).getTime();
   const times = ['', 'invalid', '2026-12-31T12:45', '2026-12-31T11:00', '2026-12-31T12:02'];
   assert.deepEqual(quotaResetStatus(times, now), {
-    due: [false, false, false, true, false], nextDelay: 120000
+    due: [false, false, false, true, false], nextDelay: 120000, nextIndices: [4]
   });
-  assert.deepEqual(quotaResetStatus(['', 'invalid'], now), { due: [false, false], nextDelay: null });
+  assert.deepEqual(quotaResetStatus(['', 'invalid'], now), { due: [false, false], nextDelay: null, nextIndices: [] });
 });
 
 test('simultaneous resets leave the next later limit scheduled independently', () => {
@@ -93,9 +93,17 @@ test('simultaneous resets leave the next later limit scheduled independently', (
   const times = ['2026-12-31T10:31', '2026-12-31T10:45', '2026-12-31T10:31'];
   const first = quotaResetStatus(times, now);
   assert.equal(first.nextDelay, 60000);
+  assert.deepEqual(first.nextIndices, [0, 2]);
   assert.deepEqual(quotaResetStatus(times, now + first.nextDelay), {
-    due: [true, false, true], nextDelay: 14 * 60000
+    due: [true, false, true], nextDelay: 14 * 60000, nextIndices: [1]
   });
+});
+
+test('the earliest reset replaces later ties and keeps all matching row positions', () => {
+  const now = new Date(2027, 0, 1, 10, 0).getTime();
+  const times = ['2027-01-02T08:00', '2027-01-02T08:00', '2027-01-01T11:00', '', '2027-01-01T11:00'];
+  assert.deepEqual(quotaResetStatus(times, now).nextIndices, [2, 4]);
+  assert.deepEqual(quotaResetStatus(times, now + 3600000).nextIndices, [0, 1]);
 });
 
 function leavingIsBlocked(target) {

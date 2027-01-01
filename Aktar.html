@@ -53,6 +53,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px;overflow:auto;he
 .out .primary{flex:1}
 .primary,.out .bar button{min-height:45px}
 label+button,label+.bar,.grid+button{margin-top:16px}
+.upcoming{margin-top:18px;padding:14px 18px;background:#e4f3ec;border-radius:10px;color:#17473c}
+.upcoming strong{font-size:14px}
+#nextReset{margin-top:4px;overflow-wrap:anywhere;white-space:pre-line}
 .quota-group{padding:18px 0;border-bottom:1px solid #dce5df}
 .quota-group .bar{gap:8px}
 .quota-group small{color:#60756e}
@@ -196,6 +199,7 @@ SOFTWARE.
 <div class="hint"><span data-i18n="tokens"></span></div></article>
 </section>
 <section hidden id="quota"><article><h2><span data-i18n="usage"></span></h2><p><span data-i18n="quotaHint"></span></p>
+<div class="upcoming"><strong data-i18n="nextReset"></strong><div id="nextReset" role="status"></div></div>
 <div id="quotaRows"></div><div class="hint"><span data-i18n="quotaFooter"></span></div></article></section>
 <section hidden id="code"><article><h2><span data-i18n="codeTitle"></span></h2>
 <p><span data-i18n="codeHint"></span></p>
@@ -371,6 +375,9 @@ const messages = {
   limitHint: ['Oturum, hafta…', 'Session, week…'],
   used: ['Kullanılan %', 'Used %'],
   reset: ['Yenilenme', 'Resets at'],
+  nextReset: ['En yakın yenilenme', 'Next reset'],
+  noReset: ['Yaklaşan bir yenilenme yok.', 'No upcoming reset time entered.'],
+  unnamedLimit: ['Sınır', 'Limit'],
   resetDue: ['Yenilenme zamanı geldi. Kullanımı kontrol et.', 'Reset time reached. Check your usage.'],
   unsaved: ['Kaydedilmemiş değişiklikler var. Kapatmadan önce projeyi kaydet.', 'Unsaved changes. Save your project before closing.'],
   temporary: ['Araçlardaki geçici metinler proje dosyasına kaydedilmez. Saklamak istediklerini kopyala.', 'Temporary tool inputs are excluded from the project file. Copy any text you want to keep.'],
@@ -443,16 +450,21 @@ function handoff(values, provider, t) {
 
 function quotaResetStatus(times, now = Date.now()) {
   let nextDelay = null;
-  const due = times.map(value => {
+  const nextIndices = [];
+  const due = times.map((value, index) => {
     // datetime-local values have no offset. Interpret them in the device's time zone.
     const reset = Date.parse(value);
     if (!Number.isFinite(reset)) return false;
     if (reset <= now) return true;
     const delay = reset - now;
-    if (nextDelay === null || delay < nextDelay) nextDelay = delay;
+    if (nextDelay === null || delay < nextDelay) {
+      nextDelay = delay;
+      nextIndices.length = 0;
+    }
+    if (delay === nextDelay) nextIndices.push(index);
     return false;
   });
-  return { due, nextDelay };
+  return { due, nextDelay, nextIndices };
 }
 
 function quotaGroups(project) {
@@ -655,7 +667,23 @@ function refreshResetNotices() {
   clearTimeout(resetTimer);
   if (active !== 'quota' || document.hidden) return;
   const inputs = Array.from($('quotaRows').querySelectorAll('input[type="datetime-local"]'));
-  const { due, nextDelay } = quotaResetStatus(inputs.map(input => input.value));
+  const now = Date.now();
+  const { due, nextDelay, nextIndices } = quotaResetStatus(inputs.map(input => input.value), now);
+  let summary = t('noReset');
+  if (nextDelay !== null) {
+    const date = new Intl.DateTimeFormat(language, {
+      dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23'
+    }).format(now + nextDelay);
+    const limits = nextIndices.map(i => {
+      const row = inputs[i].closest('.quota');
+      const name = row.closest('.quota-group').getAttribute('aria-label');
+      const label = row.querySelector('input').value.trim();
+      const number = Array.from(row.parentElement.children).indexOf(row) + 1;
+      return name + ' · ' + (label || t('unnamedLimit') + ' ' + number);
+    });
+    summary = [date, ...limits].join('\n');
+  }
+  if ($('nextReset').textContent !== summary) $('nextReset').textContent = summary;
   inputs.forEach((input, i) => {
     input.classList.toggle('reset-due', due[i]);
     input.parentElement.querySelector('.reset-note').hidden = !due[i];
@@ -687,7 +715,7 @@ function addQuotaRow(list, data = ['', '', '']) {
     field.value = data[i];
     field.oninput = () => {
       refresh();
-      if (field.type === 'datetime-local') refreshResetNotices();
+      if (field.type !== 'number') refreshResetNotices();
       refreshGuard();
     };
   });
