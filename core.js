@@ -51,6 +51,26 @@ function quotaResetStatus(times, now = Date.now()) {
   return { due, nextDelay, nextIndices };
 }
 
+// Keep keyboard focus through timer refreshes. A row's name and position can change.
+const resetButtons = new WeakMap();
+function resetButton(field, provider, number, name, t) {
+  let button = resetButtons.get(field);
+  if (!button) {
+    button = field.ownerDocument.createElement('button');
+    button.type = 'button';
+    button.onclick = () => {
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: 'center' });
+    };
+    resetButtons.set(field, button);
+  }
+  const label = [provider, t('unnamedLimit') + ' ' + number, name.trim()].filter(Boolean).join(' · ');
+  if (button.textContent !== label) button.textContent = label;
+  button.title = t('goToUsage');
+  button.ariaLabel = label + ' — ' + button.title;
+  return button;
+}
+
 function quotaGroups(project) {
   return project.format === 'aktar-1' ? project.quota.map(row => [row]) : project.quota;
 }
@@ -148,5 +168,5 @@ function describeIssue(issue, t) {
 
 if (typeof module !== 'undefined') {
   module.exports = { apps, count, handoff, parseProject, quotaGroups, projectForSave, quotaResetStatus,
-    deduplicate, scanCode, describeIssue, updateLeaveGuard };
+    resetButton, deduplicate, scanCode, describeIssue, updateLeaveGuard };
 }

@@ -55,7 +55,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px;overflow:auto;he
 label+button,label+.bar,.grid+button{margin-top:16px}
 .upcoming{margin-top:18px;padding:14px 18px;background:#e4f3ec;border-radius:10px;color:#17473c}
 .upcoming strong{font-size:14px}
-#nextReset{margin-top:4px;overflow-wrap:anywhere;white-space:pre-line}
+#nextReset{margin-top:4px}
+#resetTargets:not(:empty){margin-top:10px}
+#resetTargets button{max-width:100%;overflow-wrap:anywhere;text-align:left}
+#resetTargets button::after{content:" ↓";color:#237258}
+.quota:focus-within{outline:2px solid #84c9b2;outline-offset:5px;border-radius:6px}
 .quota-group{padding:18px 0;border-bottom:1px solid #dce5df}
 .quota-group .bar{gap:8px}
 .quota-group small{color:#60756e}
@@ -199,7 +203,8 @@ SOFTWARE.
 <div class="hint"><span data-i18n="tokens"></span></div></article>
 </section>
 <section hidden id="quota"><article><h2><span data-i18n="usage"></span></h2><p><span data-i18n="quotaHint"></span></p>
-<div class="upcoming"><strong data-i18n="nextReset"></strong><div id="nextReset" role="status"></div></div>
+<div class="upcoming"><strong data-i18n="nextReset"></strong><div id="nextReset" role="status"></div>
+<div class="bar" id="resetTargets"></div></div>
 <div id="quotaRows"></div><div class="hint"><span data-i18n="quotaFooter"></span></div></article></section>
 <section hidden id="code"><article><h2><span data-i18n="codeTitle"></span></h2>
 <p><span data-i18n="codeHint"></span></p>
@@ -378,6 +383,7 @@ const messages = {
   nextReset: ['En yakın yenilenme', 'Next reset'],
   noReset: ['Yaklaşan bir yenilenme yok.', 'No upcoming reset time entered.'],
   unnamedLimit: ['Sınır', 'Limit'],
+  goToUsage: ['Kullanım yüzdesine git', 'Go to usage percentage'],
   resetDue: ['Yenilenme zamanı geldi. Kullanımı kontrol et.', 'Reset time reached. Check your usage.'],
   unsaved: ['Kaydedilmemiş değişiklikler var. Kapatmadan önce projeyi kaydet.', 'Unsaved changes. Save your project before closing.'],
   temporary: ['Araçlardaki geçici metinler proje dosyasına kaydedilmez. Saklamak istediklerini kopyala.', 'Temporary tool inputs are excluded from the project file. Copy any text you want to keep.'],
@@ -465,6 +471,26 @@ function quotaResetStatus(times, now = Date.now()) {
     return false;
   });
   return { due, nextDelay, nextIndices };
+}
+
+// Keep keyboard focus through timer refreshes. A row's name and position can change.
+const resetButtons = new WeakMap();
+function resetButton(field, provider, number, name, t) {
+  let button = resetButtons.get(field);
+  if (!button) {
+    button = field.ownerDocument.createElement('button');
+    button.type = 'button';
+    button.onclick = () => {
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: 'center' });
+    };
+    resetButtons.set(field, button);
+  }
+  const label = [provider, t('unnamedLimit') + ' ' + number, name.trim()].filter(Boolean).join(' · ');
+  if (button.textContent !== label) button.textContent = label;
+  button.title = t('goToUsage');
+  button.ariaLabel = label + ' — ' + button.title;
+  return button;
 }
 
 function quotaGroups(project) {
@@ -564,7 +590,7 @@ function describeIssue(issue, t) {
 
 if (typeof module !== 'undefined') {
   module.exports = { apps, count, handoff, parseProject, quotaGroups, projectForSave, quotaResetStatus,
-    deduplicate, scanCode, describeIssue, updateLeaveGuard };
+    resetButton, deduplicate, scanCode, describeIssue, updateLeaveGuard };
 }
 </script>
 <script>
@@ -671,19 +697,21 @@ function refreshResetNotices() {
   const { due, nextDelay, nextIndices } = quotaResetStatus(inputs.map(input => input.value), now);
   let summary = t('noReset');
   if (nextDelay !== null) {
-    const date = new Intl.DateTimeFormat(language, {
+    summary = new Intl.DateTimeFormat(language, {
       dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23'
     }).format(now + nextDelay);
-    const limits = nextIndices.map(i => {
-      const row = inputs[i].closest('.quota');
-      const name = row.closest('.quota-group').getAttribute('aria-label');
-      const label = row.querySelector('input').value.trim();
-      const number = Array.from(row.parentElement.children).indexOf(row) + 1;
-      return name + ' · ' + (label || t('unnamedLimit') + ' ' + number);
-    });
-    summary = [date, ...limits].join('\n');
   }
   if ($('nextReset').textContent !== summary) $('nextReset').textContent = summary;
+  const targets = $('resetTargets');
+  const buttons = nextIndices.map(i => {
+    const row = inputs[i].closest('.quota');
+    const provider = row.closest('.quota-group').getAttribute('aria-label');
+    const number = Array.from(row.parentElement.children).indexOf(row) + 1;
+    return resetButton(row.querySelector('input[type="number"]'), provider, number, row.querySelector('input').value, t);
+  });
+  if (buttons.length !== targets.childElementCount || buttons.some((button, i) => targets.children[i] !== button)) {
+    targets.replaceChildren(...buttons);
+  }
   inputs.forEach((input, i) => {
     input.classList.toggle('reset-due', due[i]);
     input.parentElement.querySelector('.reset-note').hidden = !due[i];

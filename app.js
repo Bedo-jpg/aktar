@@ -101,19 +101,21 @@ function refreshResetNotices() {
   const { due, nextDelay, nextIndices } = quotaResetStatus(inputs.map(input => input.value), now);
   let summary = t('noReset');
   if (nextDelay !== null) {
-    const date = new Intl.DateTimeFormat(language, {
+    summary = new Intl.DateTimeFormat(language, {
       dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23'
     }).format(now + nextDelay);
-    const limits = nextIndices.map(i => {
-      const row = inputs[i].closest('.quota');
-      const name = row.closest('.quota-group').getAttribute('aria-label');
-      const label = row.querySelector('input').value.trim();
-      const number = Array.from(row.parentElement.children).indexOf(row) + 1;
-      return name + ' · ' + (label || t('unnamedLimit') + ' ' + number);
-    });
-    summary = [date, ...limits].join('\n');
   }
   if ($('nextReset').textContent !== summary) $('nextReset').textContent = summary;
+  const targets = $('resetTargets');
+  const buttons = nextIndices.map(i => {
+    const row = inputs[i].closest('.quota');
+    const provider = row.closest('.quota-group').getAttribute('aria-label');
+    const number = Array.from(row.parentElement.children).indexOf(row) + 1;
+    return resetButton(row.querySelector('input[type="number"]'), provider, number, row.querySelector('input').value, t);
+  });
+  if (buttons.length !== targets.childElementCount || buttons.some((button, i) => targets.children[i] !== button)) {
+    targets.replaceChildren(...buttons);
+  }
   inputs.forEach((input, i) => {
     input.classList.toggle('reset-due', due[i]);
     input.parentElement.querySelector('.reset-note').hidden = !due[i];

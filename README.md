@@ -34,7 +34,9 @@ The quota tracker highlights a row when the reset time you entered arrives, usin
 
 The top of the tracker shows the earliest future reset in local time. If several limits reset together, the summary lists each assistant and limit. It updates when you edit a row or the displayed time arrives.
 
-**Roadmap** — Let users jump from the next reset summary to the matching quota row.
+Choose a limit under **Next reset** to focus its usage percentage. The number identifies the row within that assistant, even if two limits share a name. You can also use Tab and Enter. Following a shortcut leaves your data unchanged.
+
+**Roadmap** — Show which limits are already due for a manual update at the top of the tracker.
 
 ## Türkçe
 
@@ -68,7 +70,9 @@ Girdiğin yenilenme zamanı geldiğinde kota ekranı ilgili satırı işaretler.
 
 Kota ekranının üstünde en yakın yenilenme zamanı yerel saatle gösterilir. Aynı anda yenilenecek tüm asistanlar ve sınırlar birlikte listelenir. Satırı düzenlediğinde veya gösterilen saat geldiğinde özet güncellenir.
 
-**Yol haritası** — Yenilenme özetinden ilgili kota satırına geçiş eklemek.
+**En yakın yenilenme** altındaki bir sınırı seçerek kullanım yüzdesine geçebilirsin. Aynı adlı sınırları ayırt etmek için her asistanın satırları ayrı ayrı numaralandırılır. Klavyede Tab ve Enter tuşlarını da kullanabilirsin. Kısayol verilerini değiştirmez.
+
+**Yol haritası** — Yenilenme zamanı geçmiş ve elle güncelleme bekleyen sınırları kota ekranının üstünde göstermek.
 
 ## Development / Geliştirme
 

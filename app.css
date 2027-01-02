@@ -51,7 +51,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px;overflow:auto;he
 label+button,label+.bar,.grid+button{margin-top:16px}
 .upcoming{margin-top:18px;padding:14px 18px;background:#e4f3ec;border-radius:10px;color:#17473c}
 .upcoming strong{font-size:14px}
-#nextReset{margin-top:4px;overflow-wrap:anywhere;white-space:pre-line}
+#nextReset{margin-top:4px}
+#resetTargets:not(:empty){margin-top:10px}
+#resetTargets button{max-width:100%;overflow-wrap:anywhere;text-align:left}
+#resetTargets button::after{content:" ↓";color:#237258}
+.quota:focus-within{outline:2px solid #84c9b2;outline-offset:5px;border-radius:6px}
 .quota-group{padding:18px 0;border-bottom:1px solid #dce5df}
 .quota-group .bar{gap:8px}
 .quota-group small{color:#60756e}

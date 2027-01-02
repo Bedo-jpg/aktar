@@ -80,6 +80,7 @@ const messages = {
   nextReset: ['En yakın yenilenme', 'Next reset'],
   noReset: ['Yaklaşan bir yenilenme yok.', 'No upcoming reset time entered.'],
   unnamedLimit: ['Sınır', 'Limit'],
+  goToUsage: ['Kullanım yüzdesine git', 'Go to usage percentage'],
   resetDue: ['Yenilenme zamanı geldi. Kullanımı kontrol et.', 'Reset time reached. Check your usage.'],
   unsaved: ['Kaydedilmemiş değişiklikler var. Kapatmadan önce projeyi kaydet.', 'Unsaved changes. Save your project before closing.'],
   temporary: ['Araçlardaki geçici metinler proje dosyasına kaydedilmez. Saklamak istediklerini kopyala.', 'Temporary tool inputs are excluded from the project file. Copy any text you want to keep.'],

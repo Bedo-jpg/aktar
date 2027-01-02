@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { messages, translate } = require('../messages');
-const { updateLeaveGuard, quotaGroups, projectForSave, quotaResetStatus } = require('../core');
+const { updateLeaveGuard, quotaGroups, projectForSave, quotaResetStatus, resetButton } = require('../core');
 const { apps, count, handoff, parseProject, deduplicate, scanCode, describeIssue } = require('../core');
 const { compare } = require('../vendor/compare');
 const build = require('../build.cjs');
@@ -181,6 +181,36 @@ test('inline code, short markers and invalid backtick info do not start fences',
   for (const line of ['Example ```', '~~', '```foo`bar']) {
     assert.equal(deduplicate(line + '\n\nA\n\nA'), line + '\n\nA');
   }
+});
+
+test('reset shortcuts focus the matching usage field even when names repeat', () => {
+  let focused;
+  const field = () => ({
+    ownerDocument: { createElement: tag => ({ tag }) },
+    focus() { focused = this; },
+    scrollIntoView() {}
+  });
+  const first = field(), second = field();
+  const a = resetButton(first, 'Claude', 1, 'Weekly', en);
+  const b = resetButton(second, 'Claude', 2, 'Weekly', en);
+  assert.equal(b.tag, 'button');
+  assert.equal(b.type, 'button');
+  assert.equal(a.textContent, 'Claude · Limit 1 · Weekly');
+  assert.equal(b.textContent, 'Claude · Limit 2 · Weekly');
+  b.onclick();
+  assert.equal(focused, second);
+  a.onclick();
+  assert.equal(focused, first);
+});
+
+test('timer refresh, language changes and renumbering reuse the same shortcut', () => {
+  const field = { ownerDocument: { createElement: () => ({}) } };
+  const button = resetButton(field, 'ChatGPT', 2, '   ', en);
+  assert.equal(button.textContent, 'ChatGPT · Limit 2');
+  assert.equal(resetButton(field, 'ChatGPT', 2, '', en), button);
+  assert.equal(resetButton(field, 'ChatGPT', 1, ' <b>Hafta</b> ', tr), button);
+  assert.equal(button.textContent, 'ChatGPT · Sınır 1 · <b>Hafta</b>');
+  assert.match(button.title, /git/);
 });
 
 test('JavaScript checks skip strict equality and report localized line numbers', () => {
